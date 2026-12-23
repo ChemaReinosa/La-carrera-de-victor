@@ -2078,10 +2078,10 @@ function esc(t){ return String(t).replace(/[&<>"']/g,function(c){ return {'&':'&
 /* Nickname: solo letras, números, espacio, _ y -  (máx. 10) */
 function cleanNick(v){ return String(v||'').toUpperCase().replace(/[^A-Z0-9ÁÉÍÓÚÜÑ_\- ]/g,'').slice(0,10); }
 
-/* ---------- Récords (localStorage) ----------
-   Un ranking por modo: DATA.runs = IDA, DATA.runsM = VUELTA.
-   PUNTO DE ENGANCHE: cuando conectemos Firebase/Supabase, solo hay que tocar save(), saveRun() y renderRecords()/showRecords()
-   (la lógica de puntuación y las pantallas no cambian). */
+/* ---------- Récords (localStorage + ranking online en Supabase) ----------
+   Un ranking por modo: DATA.runs = IDA, DATA.runsM = VUELTA, DATA.evacRuns = EVACUACIÓN.
+   Al guardar se escribe en localStorage y se envía a Supabase; la pantalla de
+   récords muestra el ranking online y, si no hay conexión, el local. */
 const KEY='rosana.v1';
 let DATA = {runs:[],runsM:[],evacRuns:[],evacWins:0,evacBest:0,plays:0,wins:0,winsM:[0,0],sound:true,music:true,mode:0,logros:{},bestStreak:0};
 try{ const d=JSON.parse(localStorage.getItem(KEY)); if(d&&Array.isArray(d.runs)) DATA=Object.assign(DATA,d); }catch(e){}
@@ -2097,7 +2097,7 @@ function calcScore(t,c,d,racha,v){
 /* Puntuación de una partida perdida: proporcional al recorrido (pct de 0 a 1). Queda siempre por debajo de una victoria normal */
 function calcScoreLose(pct){ return Math.max(0,Math.round(Math.min(1,Math.max(0,pct))*SCORE.DERROTA_MAX)); }
 
-const GAME_VERSION = '1.28';
+const GAME_VERSION = '1.29';
 const CREADOR = 'ChemaJuveGames';   // firma (esquina inferior izquierda del menú). Vacío = oculta
 const REC_PAGE = 20;         // filas por página del ranking
 
@@ -2105,6 +2105,72 @@ const recArr = function(m){ return m ? DATA.runsM : DATA.runs; };     // ranking
 function bestScore(m){ const a=recArr(m).filter(r=>!r.l); return a.length?Math.max(...a.map(r=>r.score)):null; }
 function bestClean(m){ return recArr(m).filter(r=>!r.l).sort((a,b)=>a.c-b.c||b.score-a.score)[0]; }
 const NAMES = ['IDA','VUELTA'];
+
+/* ---------- Ranking online (Supabase) ----------
+   Solo la clave publishable (pública): la tabla records tiene RLS con
+   select/insert para anon y sin update/delete. */
+const SUPABASE_URL = 'https://lqzyxcrujlhwzxkpszff.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_ZCnv1tw8uwtRGkMj_a3SwQ_nqdAg-_c';
+const ONLINE_MODES = ['IDA','VUELTA','EVACUACION'];
+let onlineRec = [null,null,null];        // filas online por pestaña (null = aún no descargadas)
+let onlineState = ['idle','idle','idle']; // idle | loading | ok | error
+let recHighlight = null;                  // última partida guardada, para marcarla en el ranking
+let pendingOnlinePost = null;             // POST en curso: el GET del ranking espera a que acabe
+function sbHeaders(extra){
+  return Object.assign({'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY}, extra||{});
+}
+function sbFetch(url,opts){
+  opts = opts||{};
+  if(window.AbortController){
+    const ctl = new AbortController();
+    opts.signal = ctl.signal;
+    setTimeout(()=>{ try{ctl.abort();}catch(e){} }, 8000);
+  }
+  return fetch(url,opts);
+}
+/* Envía un récord a Supabase. Nunca rompe el juego: si falla, queda el local. */
+function sendRecordOnline(payload){
+  const req = sbFetch(SUPABASE_URL+'/rest/v1/records',{
+    method:'POST',
+    headers:sbHeaders({'Content-Type':'application/json','Prefer':'return=minimal'}),
+    body:JSON.stringify(payload),
+    keepalive:true
+  }).then(function(res){ if(!res.ok) throw new Error('Supabase '+res.status); })
+    .catch(function(){ /* sin conexión: el récord ya está en localStorage */ });
+  pendingOnlinePost = req;
+  return req;
+}
+/* Descarga el ranking online de una pestaña y repinta si sigue visible. */
+function fetchOnlineRecords(tab){
+  onlineState[tab]='loading';
+  const mode = ONLINE_MODES[tab];
+  const cols = tab===2 ? 'nick,score,precision_pct,misses,won,created_at'
+                       : 'nick,score,time_seconds,crashes,lost,created_at';
+  const url = SUPABASE_URL+'/rest/v1/records?mode=eq.'+mode+'&select='+cols+
+              '&order=score.desc,created_at.asc&limit=200';
+  Promise.resolve(pendingOnlinePost).catch(function(){})
+    .then(function(){ return sbFetch(url,{headers:sbHeaders()}); })
+    .then(function(res){ if(!res.ok) throw new Error('Supabase '+res.status); return res.json(); })
+    .then(function(rows){
+      onlineRec[tab] = (Array.isArray(rows)?rows:[]).map(function(r){
+        return {n:r.nick||'---',score:r.score|0,t:+r.time_seconds||0,c:r.crashes|0,l:r.lost?1:0,
+                prec:r.precision_pct|0,miss:r.misses|0,win:r.won?1:0,
+                ts:Date.parse(r.created_at)||0,online:true};
+      });
+      onlineState[tab]='ok';
+      if(recTab===tab && $('#s-rec').classList.contains('on')) renderRecords();
+    })
+    .catch(function(){
+      onlineState[tab]='error';
+      if(recTab===tab && $('#s-rec').classList.contains('on')) renderRecords();
+    });
+}
+function isHighlighted(r,tab){
+  if(!recHighlight || recHighlight.tab!==tab) return false;
+  if(r.n!==recHighlight.nick || r.score!==recHighlight.score) return false;
+  return tab===2 ? (r.prec===recHighlight.prec && r.miss===recHighlight.miss)
+                 : Math.abs((r.t||0)-recHighlight.t)<0.005;
+}
 
 function finishWin(){
   const m=G.up?1:0, prev=bestScore(m), t=G.time, evAntes=evacOk();
@@ -2133,12 +2199,12 @@ function finishWin(){
     : G.crashes===1 ? 'Llegaste con un solo susto. No está mal.' : 'Llegaste, que es lo que cuenta, aunque con unos cuantos golpes.';
   showScreen('s-win');
   $('#saveErr').textContent='';
-  $('#saveNote').textContent = 'Se guarda solo en este navegador.';
+  $('#saveNote').textContent = 'Se guarda en el ranking online y en este navegador.';
   const ni=$('#nick'); ni.value=cleanNick(DATA.nick||'');
   if(window.matchMedia && matchMedia('(pointer: fine)').matches) setTimeout(function(){ try{ni.focus(); ni.select();}catch(e){} },80);
 }
-/* Guarda la partida (victoria o derrota) en el ranking de su modo con el nickname escrito.
-   AQUÍ es donde, más adelante, se enviará también a Firebase/Supabase. */
+/* Guarda la partida (victoria o derrota) en el ranking de su modo con el nickname
+   escrito: en localStorage y en el ranking online de Supabase. */
 function saveRun(){
   const p=G.pending; if(!p) return;
   const L=p.l?'L':'';                          // '' = pantalla de victoria, 'L' = pantalla de derrota
@@ -2149,6 +2215,9 @@ function saveRun(){
   arr.push({n:name,t:p.t,c:p.c,d:p.d,bs:p.bs,score:p.score,m:p.m,l:p.l||0,pct:p.pct||0,ts:p.ts});
   arr.sort((a,b)=>b.score-a.score || a.t-b.t); arr.length=Math.min(arr.length,200);
   save();
+  recHighlight = {tab:p.m,nick:name,score:p.score,t:p.t};
+  sendRecordOnline({nick:name,mode:NAMES[p.m],score:p.score,time_seconds:p.t,
+                    crashes:p.c,delays:p.d,best_streak:p.bs,lost:!!p.l,pct:p.pct||0});
   G.pending=null; showRecords(p.ts,p.m);
 }
 function finishLose(){
@@ -2164,38 +2233,63 @@ function finishLose(){
     : pct>=40 ? 'Ibas por buen camino, pero la calle te ha podido. Otra vez.' : 'Ni has entrado en calor. Vuelve a intentarlo.';
   showScreen('s-lose');
   $('#saveErrL').textContent='';
-  $('#saveNoteL').textContent = 'Se guarda solo en este navegador.';
+  $('#saveNoteL').textContent = 'Se guarda en el ranking online y en este navegador.';
   const ni=$('#nickL'); ni.value=cleanNick(DATA.nick||'');
   if(window.matchMedia && matchMedia('(pointer: fine)').matches) setTimeout(function(){ try{ni.focus(); ni.select();}catch(e){} },80);
 }
-let recTab=0, recPage=0;
+let recTab=0, recPage=0, recHl=null;
+function logrosHtml(){
+  const lg=DATA.logros||{}; let n=0, lh='';
+  LOGROS.forEach(function(l){const ok=!!lg[l.id]; if(ok)n++; lh+=row(esc(l.nombre),esc(l.desc),ok?'me':'dim');});
+  return {n:n,html:lh};
+}
 function renderRecords(hl){
-  if(recTab===2){ // EVACUACIÓN: récord, victorias e historial guardados en localStorage
+  if(hl!==undefined) recHl=hl;
+  hl=recHl;
+  const online = onlineState[recTab]==='ok' && Array.isArray(onlineRec[recTab]);
+  const note = online ? '<p class="sub">RANKING ONLINE</p>'
+             : onlineState[recTab]==='error' ? '<p class="sub">Sin conexión: ranking local</p>'
+             : '<p class="sub">Cargando ranking online…</p>';
+  if(recTab===2){ // EVACUACIÓN: tu récord local + ranking online (o historial local sin conexión)
     const er=(DATA.evacRuns||[]).slice().sort((a,b)=>b.score-a.score);
     let eh=row('EVACUACIÓN · TU RÉCORD',(DATA.evacBest|0)+' PTS')+row('EVACUACIONES COMPLETADAS',DATA.evacWins|0)+row('PARTIDAS DE EVACUACIÓN',er.length);
-    if(!er.length) eh+='<p class="sub">'+(evacOk()?'Todavía no has jugado a Evacuación.<br>¡A apretar!':'Gana la IDA y la VUELTA para desbloquear Evacuación.')+'</p>';
-    er.slice(0,10).forEach((r,i)=>{ eh+=row((i+1)+'. '+(r.win?'EVACUADO':'NO LLEGÓ'),r.score+' PTS · '+r.prec+'% PREC. · '+r.miss+' FALLOS'); });
+    eh+=note;
+    let total;
+    if(online){
+      const all=onlineRec[2], runs=all.slice(recPage*REC_PAGE,(recPage+1)*REC_PAGE);
+      total=all.length;
+      if(!runs.length) eh+='<p class="sub">'+(evacOk()?'Todavía nadie ha evacuado.<br>¡A apretar!':'Gana la IDA y la VUELTA para desbloquear Evacuación.')+'</p>';
+      runs.forEach((r,i)=>{ eh+=row((recPage*REC_PAGE+i+1)+'. '+esc(r.n)+(r.win?'':' [KO]'),r.score+' PTS · '+r.prec+'% PREC. · '+r.miss+' FALLOS',isHighlighted(r,2)?'me':''); });
+    } else {
+      total=er.length;
+      if(!er.length) eh+='<p class="sub">'+(evacOk()?'Todavía no has jugado a Evacuación.<br>¡A apretar!':'Gana la IDA y la VUELTA para desbloquear Evacuación.')+'</p>';
+      er.slice(recPage*REC_PAGE,(recPage+1)*REC_PAGE).forEach((r,i)=>{ eh+=row((recPage*REC_PAGE+i+1)+'. '+(r.win?'EVACUADO':'NO LLEGÓ'),r.score+' PTS · '+r.prec+'% PREC. · '+r.miss+' FALLOS'); });
+    }
     const logrosAbiertosE=!!($('#recAchievements') && $('#recAchievements').open);
     $('#recList').innerHTML=eh+'<details id="recAchievements"><summary id="recLogHead">LOGROS</summary><div class="stats" id="recLogros"></div></details>';
-    const lg=DATA.logros||{};let n=0,lh=''; LOGROS.forEach(function(l){const ok=!!lg[l.id];if(ok)n++;lh+=row(esc(l.nombre),esc(l.desc),ok?'me':'dim');});
-    $('#recLogHead').textContent='LOGROS '+n+'/'+LOGROS.length; $('#recLogros').innerHTML=lh; $('#recAchievements').open=logrosAbiertosE;
-    $('#rPrev').disabled=true; $('#rNext').disabled=true; $('#recPageInfo').textContent='EVACUACIÓN'; $('#recPages').style.display='none';
+    const lgE=logrosHtml();
+    $('#recLogHead').textContent='LOGROS '+lgE.n+'/'+LOGROS.length; $('#recLogros').innerHTML=lgE.html; $('#recAchievements').open=logrosAbiertosE;
+    const hasNextE=total>(recPage+1)*REC_PAGE;
+    $('#rPrev').disabled=recPage===0; $('#rNext').disabled=!hasNextE;
+    $('#recPageInfo').textContent='PÁG. '+(recPage+1);
+    $('#recPages').style.display=(recPage||hasNextE)?'flex':'none';
     return;
   }
-  const all=recArr(recTab), runs=all.slice(recPage*REC_PAGE,(recPage+1)*REC_PAGE), bc=bestClean(recTab);
-  let h='';
+  const all = online ? onlineRec[recTab] : recArr(recTab);
+  const runs=all.slice(recPage*REC_PAGE,(recPage+1)*REC_PAGE);
+  const bc = online ? all.filter(r=>!r.l).slice().sort((a,b)=>a.c-b.c||b.score-a.score)[0] : bestClean(recTab);
+  let h=note;
   if(!runs.length) h += '<p class="sub">'+(recTab?'Nadie ha llegado a tiempo a La Cerve.<br>¡A correr!':'Nadie ha llegado a la estación todavía.<br>¡A por Rosana!')+'</p>';
   else {
-    runs.forEach((r,i)=>{ h+=row((recPage*REC_PAGE+i+1)+'. '+esc(r.n||'---')+(r.l?' [KO]':''), r.score+' PTS · '+fmt(r.t)+' · '+r.c+' CHOQ.', r.ts===hl?'me':''); });
+    runs.forEach((r,i)=>{ h+=row((recPage*REC_PAGE+i+1)+'. '+esc(r.n||'---')+(r.l?' [KO]':''), r.score+' PTS · '+fmt(r.t)+' · '+r.c+' CHOQ.', (r.ts===hl||isHighlighted(r,recTab))?'me':''); });
     if(bc) h += '<div style="height:calc(var(--u)*2px)"></div>' + row('LIMPIA: '+esc(bc.n||'---'),bc.c+' CHOQ. · '+bc.score+' PTS · '+fmt(bc.t));
   }
   h += row('MIS PARTIDAS',DATA.plays) + row('MIS VICTORIAS',DATA.wins) + row('MI MEJOR RACHA',DATA.bestStreak|0);
   const logrosAbiertos=!!($('#recAchievements') && $('#recAchievements').open);
   $('#recList').innerHTML = h + '<details id="recAchievements"><summary id="recLogHead">LOGROS</summary><div class="stats" id="recLogros"></div></details>';
-  const lg=DATA.logros||{};let n=0,lh='';
-  LOGROS.forEach(function(l){const ok=!!lg[l.id];if(ok)n++;lh+=row(esc(l.nombre),esc(l.desc),ok?'me':'dim');});
-  $('#recLogHead').textContent='LOGROS '+n+'/'+LOGROS.length;
-  $('#recLogros').innerHTML=lh;
+  const lg=logrosHtml();
+  $('#recLogHead').textContent='LOGROS '+lg.n+'/'+LOGROS.length;
+  $('#recLogros').innerHTML=lg.html;
   $('#recAchievements').open=logrosAbiertos;
   const hasNext=all.length>(recPage+1)*REC_PAGE;
   $('#rPrev').disabled=recPage===0;$('#rNext').disabled=!hasNext;
@@ -2208,6 +2302,7 @@ function showRecords(hl,tab){
   syncModes(); renderRecords(hl);
   $('#rTabN').classList.toggle('sel',recTab===0); $('#rTabM').classList.toggle('sel',recTab===1); $('#rTabE').classList.toggle('sel',recTab===2);
   showScreen('s-rec');
+  fetchOnlineRecords(recTab);
 }
 
 /* =====================================================================
@@ -2347,6 +2442,9 @@ function evacEnd(win,why){
     EV.msg = why==='fallos' ? 'Demasiados fallos. El baño no perdona.' : 'No llegaste a tiempo... mejor no hablar de ello.'; sfx.lose();
   }
   if(!Array.isArray(DATA.evacRuns)) DATA.evacRuns=[]; DATA.evacRuns.push({score:EV.score,prec:prec,left:+Math.max(0,EV.left).toFixed(1),miss:EV.miss,win:win?1:0,ts:Date.now()}); DATA.evacRuns=DATA.evacRuns.slice(-50); save();
+  recHighlight = {tab:2,nick:cleanNick(DATA.nick||'').trim()||'ANONIMO',score:EV.score,prec:prec,miss:EV.miss};
+  sendRecordOnline({nick:recHighlight.nick,mode:'EVACUACION',score:EV.score,
+                    precision_pct:prec,misses:EV.miss,won:!!win});
   $('#evStats').innerHTML=h; evacUI();
 }
 function evacTap(){
@@ -2666,13 +2764,13 @@ const VATER_SPR=function(){ return spr('vater',48,52,function(){ halosVater(24,2
 function drawWinArt(v){ const c=$('#winArt'); if(v) drawVaterArt(c); else drawStationArt(c); }
 setInterval(function(){ if($('#s-win').classList.contains('on') && G.up) drawVaterArt($('#winArt')); },120);
 
-if(location.search.indexOf('test=1')>=0) window.__rosanaTest={toast:toast,showChatNotice:showChatNotice,G:G,evacStart:evacStart,showRecords:showRecords,showScreen:showScreen};
+if(location.search.indexOf('test=1')>=0) window.__rosanaTest={toast:toast,showChatNotice:showChatNotice,G:G,evacStart:evacStart,showRecords:showRecords,showScreen:showScreen,saveRun:saveRun,DATA:DATA,get EV(){return EV;},evacEnd:evacEnd};
 layout();
 if(window.ResizeObserver) new ResizeObserver(layout).observe(stage);
 addEventListener('resize',layout); addEventListener('orientationchange',()=>setTimeout(layout,150));
 drawBarArt($('#art')); drawStationArt($('#artL')); drawStationArt($('#winArt')); drawRosanaPhotos(); drawIntroPlayer(); drawTitleArt(); showScreen('s-title');
 $('#credTag').innerHTML = CREADOR ? esc(String(CREADOR)) : '';
-$('#verTag').innerHTML='V'+GAME_VERSION+'<br><span style="color:var(--grn)">LOCAL</span>';
+$('#verTag').innerHTML='V'+GAME_VERSION+'<br><span style="color:var(--grn)">ONLINE</span>';
 syncModes(); syncSoundBtn(); syncMusic(); updateHearts(); hudSteps(0); hudStreak(); hudProgress(0);
 renderHelp();
 requestAnimationFrame(loop);
