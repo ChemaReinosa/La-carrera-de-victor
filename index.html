@@ -212,6 +212,7 @@ html,body{background:var(--bg)}
 .screen .btn:active{transform:translateY(calc(var(--u)*1.5px));box-shadow:0 calc(var(--u)*.5px) 0 var(--d)}
 .screen .btn:focus-visible{outline:calc(var(--u)*1px) dashed var(--b);outline-offset:calc(var(--u)*1.5px)}
 .screen .btn[disabled]{opacity:.55;filter:grayscale(.8)}
+.screen .btn.locked{opacity:.55;filter:grayscale(.8);cursor:not-allowed}
 .screen .tabs .btn{background:var(--card);color:var(--a);box-shadow:0 calc(var(--u)*1.5px) 0 var(--d)}
 .screen .tabs .btn.sel{background:var(--c);color:var(--d);box-shadow:0 calc(var(--u)*1.5px) 0 var(--d)}
 /* Filas, insignias y campo de nick */
@@ -240,6 +241,26 @@ html,body{background:var(--bg)}
 #s-win,#s-lose{gap:calc(var(--u)*2.5px)}
 #s-win .stats,#s-lose .stats{gap:calc(var(--u)*1.2px)}
 #s-win .row,#s-lose .row{font-size:max(10px,calc(var(--u)*3.6px));padding:calc(var(--u)*1px) calc(var(--u)*2.5px)}
+/* Fin de partida: el resumen desplaza y la barra de guardar queda siempre a la vista abajo */
+#s-win,#s-lose{overflow:hidden;padding:calc(var(--u)*6px) 0 0;gap:0}
+#s-win::before,#s-win::after,#s-lose::before,#s-lose::after{display:none}
+.endScroll{flex:1;min-height:0;width:100%;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*2.5px);padding:0 calc(var(--u)*6px) calc(var(--u)*3px);scrollbar-width:thin}
+.saveBar{flex:none;width:100%;display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*2px);
+  padding:calc(var(--u)*2.5px) calc(var(--u)*6px) calc(var(--u)*9px);   /* hueco para ChemaJuveGames / versión en las esquinas */
+  background:linear-gradient(rgba(255,244,214,.97),rgba(255,244,214,.97));
+  border-top:calc(var(--u)*1px) solid var(--d);box-shadow:0 calc(var(--u)*-1.5px) 0 rgba(15,42,27,.15)}
+.saveBar .nick{width:100%}
+.saveBar .btns{flex-direction:row;width:100%;min-width:0}
+.saveBar .btns .btn{flex:1;min-width:0;padding-left:calc(var(--u)*1px);padding-right:calc(var(--u)*1px)}
+.saveBar .btns .btn:first-child{flex:1.6}
+.endAch{width:100%}
+.endAch summary{cursor:pointer;list-style:none;text-align:left;font-family:'Bungee',sans-serif;font-size:max(10px,calc(var(--u)*3.6px));color:var(--b);
+  background:var(--card);border:calc(var(--u)*.8px) solid var(--d);border-left:calc(var(--u)*2.5px) solid var(--c);border-radius:calc(var(--u)*2px);
+  padding:calc(var(--u)*1.6px) calc(var(--u)*2.5px)}
+.endAch summary::-webkit-details-marker{display:none}
+.endAch summary::after{content:'\25B8';float:right}
+.endAch[open] summary::after{content:'\25BE'}
+.endAch .achRows{display:flex;flex-direction:column;gap:calc(var(--u)*1.2px);margin-top:calc(var(--u)*1.2px)}
 /* Móvil del SMS (se queda oscuro como un móvil de verdad, pero con letra legible) */
 .phone{border-color:var(--d);box-shadow:0 calc(var(--u)*2.5px) 0 var(--d)}
 .phone .mailbar{font-size:max(9px,calc(var(--u)*3.1px))}
@@ -260,6 +281,22 @@ html,body{background:var(--bg)}
 .speech p{margin:0;color:var(--d);font-size:max(13px,calc(var(--u)*4.8px));line-height:1.45;font-weight:700;min-height:calc(var(--u)*28px);text-align:center}
 #introPlayer{width:calc(var(--u)*46px);height:calc(var(--u)*46px);image-rendering:pixelated}
 @media (prefers-reduced-motion:reduce){.speechWrap{animation:none}}
+/* Banner de pantalla completa (solo primera visita) */
+#fsBanner{position:absolute;top:calc(var(--u)*4px);left:calc(var(--u)*4px);right:calc(var(--u)*4px);z-index:60;
+  display:none;flex-direction:column;align-items:center;gap:calc(var(--u)*.8px);cursor:pointer;
+  background:rgba(15,42,27,.94);color:var(--paper);border:calc(var(--u)*1px) solid var(--c);border-radius:calc(var(--u)*4px);
+  padding:calc(var(--u)*2.6px) calc(var(--u)*4px);box-shadow:0 calc(var(--u)*2px) 0 rgba(0,0,0,.45);
+  font-family:'Fredoka','Trebuchet MS',sans-serif;opacity:0;transform:translateY(-160%);transition:opacity .45s ease,transform .45s ease}
+#fsBanner.on{opacity:1;transform:translateY(0)}
+/* Flotantes del menú: corazones y, según desbloqueos, pedos y cacas */
+#menuFloat{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:5}
+#menuFloat span{position:absolute;bottom:-8%;line-height:1;opacity:0;will-change:transform,opacity;animation:menuFloatUp linear forwards}
+@keyframes menuFloatUp{0%{opacity:0;transform:translate(0,0) rotate(-6deg) scale(.85)}15%{opacity:.8}70%{opacity:.65}100%{opacity:0;transform:translate(var(--sway,20px),-62vh) rotate(10deg) scale(1.05)}}
+@media (prefers-reduced-motion:reduce){#menuFloat{display:none}}
+
+#fsBanner b{font-family:'Bungee','Impact','Arial Black',sans-serif;font-weight:400;font-size:max(13px,calc(var(--u)*5px));letter-spacing:.03em;color:var(--c)}
+#fsBanner small{font-size:max(9px,calc(var(--u)*3.2px));color:var(--paper);opacity:.85}
+@media (prefers-reduced-motion:reduce){#fsBanner{transition:none}}
 </style>
 </head>
 <body>
@@ -287,15 +324,17 @@ html,body{background:var(--bg)}
 
       <div id="credTag"></div>
       <div id="verTag"></div>
+      <button id="fsBanner" type="button" aria-label="Poner el juego en pantalla completa"><b>⛶ PANTALLA COMPLETA</b><small>Puedes cambiarlo luego en Ajustes</small></button>
 
       <!-- 1. INICIO -->
       <section class="screen on" id="s-title" style="background:#12233a;gap:calc(var(--u)*4px);justify-content:center">
         <h1 style="font-size:max(16px,calc(var(--u)*10px))">ROSANA MI AMOR,<br>VOY A POR TI</h1>
         <canvas id="titleArt" width="300" height="270" style="width:100%;flex:none;image-rendering:pixelated" role="img" aria-label="El protagonista y Rosana, sus amigos, La Cerve y la estación de Renfe"></canvas>
-        <button class="btn" id="bTitle">♪ TOCA AQUÍ ♪</button>
+        <button class="btn" id="bTitle">EMPEZAR</button>
       </section>
 
       <section class="screen" id="s-menu">
+        <div id="menuFloat" aria-hidden="true"></div>
         <div class="duo" aria-hidden="true">          <!-- icono doble: bar (La Cerve) + estación -->
           <canvas id="art" width="64" height="36"></canvas><span class="amp">+</span><canvas id="artL" width="64" height="36"></canvas>
         </div>
@@ -304,8 +343,8 @@ html,body{background:var(--bg)}
         <p class="sub">Esquiva a quien se cruce en tu camino y llega de una pieza.</p>
         <div class="btns">
           <button class="btn" id="bPlay">JUGAR: IDA</button>
-          <button class="btn" id="bPlayV">JUGAR: VUELTA</button>
-          <button class="btn" id="bPlayE">EVACUACIÓN</button>
+          <button class="btn locked" id="bPlayV" aria-label="Modo bloqueado">🔒 ???</button>
+          <button class="btn locked" id="bPlayE" aria-label="Modo bloqueado">🔒 ???</button>
           <button class="btn alt" id="bHelp">INSTRUCCIONES</button>
           <button class="btn alt" id="bRec">RÉCORDS</button>
           <button class="btn alt" id="bSettings">AJUSTES</button>
@@ -316,7 +355,7 @@ html,body{background:var(--bg)}
       <section class="screen" id="s-help">
         <h2>CÓMO SE JUEGA</h2>
         <p id="helpIntro"></p>
-        <dl>
+        <dl id="helpControls">
           <dt>IZQ / DER</dt><dd>o A / D: esquivar</dd>
           <dt>ARRIBA</dt><dd>o W: acelerar (más riesgo)</dd>
           <dt>ABAJO</dt><dd>o S: frenar (más control)</dd>
@@ -328,7 +367,7 @@ html,body{background:var(--bg)}
       <!-- Ajustes -->
       <section class="screen" id="s-settings">
         <h2>AJUSTES</h2>
-        <p class="sub">Sonido y música del juego.</p>
+        <p class="sub">Sonido, música y pantalla.</p>
         <div class="btns">
           <button class="btn alt" id="bSnd">SONIDO: SÍ</button>
           <button class="btn alt musTxt" id="bMus">MÚSICA: SÍ</button>
@@ -364,10 +403,13 @@ html,body{background:var(--bg)}
 
       <!-- 3. VICTORIA -->
       <section class="screen" id="s-win">
+        <div class="endScroll">
         <h2 class="good" id="winTitle">¡HAS LLEGADO!</h2>
         <canvas id="winArt" width="64" height="36" style="width:calc(var(--u)*48px);height:calc(var(--u)*27px);image-rendering:pixelated"></canvas>
         <div class="stats" id="winStats"></div>
         <p id="winMsg" class="sub"></p>
+        </div>
+        <div class="saveBar">
         <div class="nick">
           <label for="nick">TU NOMBRE PARA EL RANKING</label>
           <input id="nick" maxlength="10" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="NICKNAME">
@@ -378,6 +420,7 @@ html,body{background:var(--bg)}
           <button class="btn" id="wSave">GUARDAR</button>
           <button class="btn alt" id="wAgain">OTRA VEZ</button>
           <button class="btn alt" id="wMenu">MENÚ</button>
+        </div>
         </div>
       </section>
 
@@ -396,10 +439,13 @@ html,body{background:var(--bg)}
 
       <!-- 4. DERROTA -->
       <section class="screen" id="s-lose">
+        <div class="endScroll">
         <h2 class="bad">SIN VIDAS</h2>
         <p id="loseCause" class="sub"></p>
         <div class="stats" id="loseStats"></div>
         <p id="loseMsg" class="sub"></p>
+        </div>
+        <div class="saveBar">
         <div class="nick">
           <label for="nickL">TU NOMBRE PARA EL RANKING</label>
           <input id="nickL" maxlength="10" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="NICKNAME">
@@ -411,15 +457,16 @@ html,body{background:var(--bg)}
           <button class="btn" id="lAgain">REINTENTAR</button>
           <button class="btn alt" id="lMenu">MENÚ</button>
         </div>
+        </div>
       </section>
 
       <!-- 5. RÉCORDS (IDA / VUELTA por separado) -->
       <section class="screen" id="s-rec">
         <h2>RÉCORDS</h2>
-        <div class="tabs"><button class="btn alt tab" id="rTabN" type="button">IDA</button><button class="btn alt tab" id="rTabM" type="button">VUELTA</button><button class="btn alt tab" id="rTabE" type="button">EVACUACIÓN</button></div>
+        <div class="tabs"><button class="btn alt tab" id="rTabN" type="button">IDA</button><button class="btn alt tab" id="rTabM" type="button">🔒 ???</button><button class="btn alt tab" id="rTabE" type="button">🔒 ???</button></div>
         <div class="stats" id="recList"></div>
         <div id="recPages"><button class="btn alt" id="rPrev" type="button">ANTERIOR</button><span id="recPageInfo"></span><button class="btn alt" id="rNext" type="button">SIGUIENTE</button></div>
-        <div class="btns"><button class="btn" id="rBack">VOLVER</button><button class="btn alt" id="rClear">BORRAR</button></div>
+        <div class="btns"><button class="btn" id="rBack">VOLVER</button></div>
       </section>
     </div>
   </div>
@@ -498,7 +545,7 @@ const DIALOGOS = {
     pareja:       ['UY PUES QUE FUERTE.','A ESE LE VI EL OTRO DIA EN UN BAÑO.','MEJOR NOS VAMOS.'],
     poli:         [['¿A DÓNDE VAS TAN RÁPIDO?','ALTO, GUARDIA CIVIL.'],['EPA MI HERMANO DE KANTIBER.','¿VISTE MI ÚLTIMA PUBLICACIÓN?'],['HOY TE DEJO ARROZ CON LECHE PARA CENAR.','ME VOY DE CAÑAS, HIJO.']],
     vienen:       ['VAS AL REVÉS.','HASTA LUEGO, EH.','TU SIEMPRE LLEVANDO LA CONTRARIA.'],
-    van:          ['MIRA ESE SE PIENSA QUE JUEGA HOY EL RACING.','COÑO, ES EL HERMANO DE JOSON.','HASTA LUEGO MARICARMEN.'],
+    van:          ['¡TÚ! ¡QUE EL RACING YA JUGÓ AYER!','COÑO, ES EL HERMANO DE JOSON.','HASTA LUEGO MARICARMEN.'],
     meta:         ['EL BAÑO DE LA CERVE','EL VÁTER AGUARDA']                          // cartel sobre La Cerve (destino de la VUELTA)
   }
 };
@@ -591,6 +638,7 @@ const CAR_COLS = ['#b5483f','#3f6fb5','#d9d9d4','#4a4f5c','#d9b23a','#3a8f6a','#
 
 /* ---------- Utilidades ---------- */
 const $ = s => document.querySelector(s);
+const isTouchDevice = function(){ return document.body.classList.contains('touch') || (window.matchMedia && matchMedia('(pointer: coarse)').matches) || 'ontouchstart' in window; };
 const clamp = (v,a,b) => v<a?a:v>b?b:v;
 const lerp = (a,b,t) => a+(b-a)*t;
 const rnd = (a,b) => a+Math.random()*(b-a);
@@ -705,7 +753,7 @@ const ESPECIALES=[
  {id:'hobs',nombre:'HOBS',custom:'hobs',height:52,ancho:30,vel:1.5,frases:['HOBSWAY, NO TRATES DE ENTENDERLO.','MIRA QUE BICI ME HE FABRICADO.','LA SOCIEDAD VIVE ENGAÑADA.']},   // Hobs, tatuadísimo, en bici extravagante (sprite propio: hobsSpr). ancho = anchura de golpeo; vel = multiplica su velocidad
  {id:'iborra',nombre:'IBORRA',custom:'iborra',height:46,frases:['YO JUGÚE EN EL PSG.','TENGO UNA FOTO CON IBRAHIMOVIC, ¿SABES?','LOS JARDINES DE PARIS SON COSA MIA.']},   // Iborra, con el chándal rojo del PSG (sprite propio: iborraSpr)
  {id:'ivanandres',nombre:'IVANANDRES',custom:'ivanandres',height:46,frases:['HOLA, ¿TOMAMOS ALGO?','¿BAILAMOS UNA CUMBIA?','VAMOS A ECHAR UNOS BAILES.']},   // IvanAndres, que va bailando por la calle (sprite propio: ivanSpr)
- {id:'buzo',nombre:'BUZO',custom:'buzo',height:46,frases:['¿CUAL ES EL ANIMAL QUE HACE: UH UH?','A VER TIO NO SE NI DONDE ESTOY.','ESTOY AHUMADO.']},   // Buzo: traje de submarinista, aletas y un cigarro en la boca (sprite propio: buzoSpr)
+ {id:'buzo',nombre:'CHIRRI',custom:'buzo',height:46,frases:['¿CUAL ES EL ANIMAL QUE HACE: UH UH?','A VER TIO NO SE NI DONDE ESTOY.','ESTOY AHUMADO.']},   // Buzo: traje de submarinista, aletas y un cigarro en la boca (sprite propio: buzoSpr)
  {id:'sosa',nombre:'SOSA',custom:'sosa',height:46,frases:['MIRA QUE FUNKO ACABO DE PILLAR.','VOY A UNA REUNIÓN DEL PRC','¿ALGUIEN HA VISTO A TANIA?']},   // Sosa, barbudo y coleccionista de FunkoPop (sprite propio: sosaSpr)
  {id:'decelis',nombre:'DJDECELIS',custom:'decelis',height:46,ancho:26,frases:['AQUÍ EL DJ, PONGO LA SESIÓN.','CUALQUIER TIEMPO PASADO SONABA MEJOR.','PINCHO REMEMBER HASTA QUE SALGA EL SOL.']},   // DjDeCelis, DJ calvo y muy gordo con gafas de sol (sprite propio: decelisSpr)
  {id:'ruben',nombre:'RUBEN',custom:'ruben',height:58,ancho:34,frases:['HEY, QUE PASA HERMANO..','ESTO NO SE APAGA, HERMANO.','HERMANO, ¿HAS VISTO AL COSGAYA?']},   // Ruben, enorme, barba frondosa, gorra y altavoz al hombro (sprite propio: rubenSpr)
@@ -1289,13 +1337,14 @@ function vallaSpr(){
     R(21,0,4,4,C.yellow); R(22,1,2,2,'#fff6c0');                                     // luz de obra
   });
 }
-function lampSpr(on){
-  return spr('lamp|'+(on?1:0),22,84,function(){
-    R(6,81,10,3,'rgba(0,0,0,.28)'); R(7,76,8,5,'#2a3142');                           // base
-    R(10,10,3,67,'#2a3142'); R(10,10,1,67,'#3d4658');                                // poste
-    R(10,6,10,3,'#2a3142'); R(15,4,7,5,'#3a4255');                                   // brazo y cabeza
-    R(16,8,5,2,on?'#fff1b8':'#5a6270');
-    if(on){ R(15,10,7,2,'rgba(255,226,140,.35)'); R(14,12,9,2,'rgba(255,226,140,.16)'); }
+function lampSpr(on,flip){   // flip=1: espejo horizontal, el brazo apunta a la izquierda (farolas del lado derecho)
+  return spr('lamp|'+(on?1:0)+'|'+(flip?1:0),22,84,function(){
+    const X=function(x,w){ return flip?22-x-w:x; };
+    R(X(6,10),81,10,3,'rgba(0,0,0,.28)'); R(X(7,8),76,8,5,'#2a3142');                // base
+    R(X(10,3),10,3,67,'#2a3142'); R(X(10,1),10,1,67,'#3d4658');                      // poste
+    R(X(10,10),6,10,3,'#2a3142'); R(X(15,7),4,7,5,'#3a4255');                        // brazo y cabeza
+    R(X(16,5),8,5,2,on?'#fff1b8':'#5a6270');
+    if(on){ R(X(15,7),10,7,2,'rgba(255,226,140,.35)'); R(X(14,9),12,9,2,'rgba(255,226,140,.16)'); }
   });
 }
 function bolsaSpr(fallen){
@@ -1506,7 +1555,12 @@ function spawnRow(y){
     const ped = pedAt(y), acera = ped || lane===0 || lane===3;                 // los carriles de los extremos son acera (en calle peatonal, todos)
     if((k==='farola'||k==='papelera') && !acera) k=pick(['cono','charco']);   // farolas y papeleras solo en la acera
     let x = LANES[lane] + ((k==='pair'||k==='boss')?0:rnd(-7,7));
-    if(k==='farola') x = ped?LANES[lane]:(lane===0?9:ROAD_W-9);
+    if(k==='farola'){   // siempre en un lado de la calle (no pegada a la pared), también en calle peatonal
+      let izq = lane<=1;
+      if(izq && used.includes(0) && lane!==0) izq=false;        // no pisar al otro obstáculo de la fila
+      if(!izq && used.includes(3) && lane!==3) izq=true;
+      x = izq?9:ROAD_W-9;
+    }
     if(k==='papelera') x = ped?LANES[lane]:(lane===0?12:ROAD_W-12);
     const o=makeObs(k,x,y+rnd(-6,6));
     if(especial){
@@ -1801,7 +1855,7 @@ function drawParked(){
 /* ---- Farolas: de día apagadas; en la VUELTA (noche) encendidas y alumbrando, salvo en el apagón ---- */
 function luzOn(){ return !!G.up && G.lightS!=='dark' && !(G.lightS==='flicker' && Math.sin(G.t*40)>0); }
 function lampGlow(lx,ly,s,side,al){
-  const hx=lx+7*s, hy=ly-76*s, r=Math.max(4,24*s);
+  const hx=lx+(side<0?7:-7)*s, hy=ly-76*s, r=Math.max(4,24*s);   // halo sobre la cabeza, hacia el centro
   ctx.save(); ctx.globalCompositeOperation='lighter'; ctx.globalAlpha=al;
   ctx.fillStyle='rgba(255,215,120,.10)';
   for(let k=1;k<=3;k++){ ctx.beginPath(); ctx.ellipse(hx,hy,r*k/3,r*k/3,0,0,6.283); ctx.fill(); }          // halo de la bombilla
@@ -1817,7 +1871,7 @@ function drawLamps(){
       const wy = j*SP+30+(side>0?70:0), d = wy-G.dist; if(d<-30) continue;
       const s = sOf(d); if(s<SMIN) continue;
       const al=clamp((s-SMIN)/(FOGS-SMIN),0,1), lx=XS(side<0?-8:ROAD_W+8,s), ly=HY+CH*s;
-      drawSpr(lampSpr(luzOn()),lx,ly,s,al);
+      drawSpr(lampSpr(luzOn(),side>0),lx,ly,s,al);   // brazo siempre hacia el centro de la calle
       if(luzOn()) lampGlow(lx,ly,s,side,al);
     }
   }
@@ -1843,7 +1897,7 @@ function drawObs3D(o){
     case 'cono':     sp = conoSpr(); break;
     case 'valla':    sp = vallaSpr(); break;
     case 'coche':    sp = carSpr(o.car,!!G.up); break;
-    case 'farola':   sp = lampSpr(luzOn()); break;
+    case 'farola':   sp = lampSpr(luzOn(),o.x>ROAD_W/2); break;   // brazo hacia el centro
     case 'bolsa':    sp = bolsaSpr(o.fallen); break;
     default: return;
   }
@@ -2072,6 +2126,43 @@ function showScreen(id){
   screens.forEach(s=>s.classList.toggle('on',s.id===id));
   $('#hud').style.display = id?'none':'flex';
   if(id){clearToasts();hideChatNotice();}
+  if(id==='s-menu') startMenuFloat(); else stopMenuFloat();
+}
+/* Flotantes decorativos del menú: corazones siempre; con la VUELTA
+   desbloqueada se mezclan pedos y con todo desbloqueado, cacas. */
+let menuFloatTimer=0;
+function menuFloatPool(){
+  const pool=['❤️','❤️','❤️'];
+  if(typeof vueltaOk==='function' && vueltaOk()) pool.push('💨','💨');
+  if(typeof evacOk==='function' && evacOk()) pool.push('💩');
+  return pool;
+}
+function spawnMenuFloat(force){
+  const box=$('#menuFloat'); if(!box) return null;
+  if(!force && box.children.length>=3) return null;
+  const pool=menuFloatPool();
+  const el=document.createElement('span');
+  el.textContent=force&&typeof force==='string'?force:pool[Math.floor(Math.random()*pool.length)];
+  el.style.left=(4+Math.random()*88)+'%';
+  el.style.fontSize=(20+Math.random()*16)+'px';
+  el.style.setProperty('--sway',((Math.random()*70)-35).toFixed(0)+'px');
+  el.style.animationDuration=(5+Math.random()*2.5)+'s';
+  el.addEventListener('animationend',function(){ el.remove(); });
+  box.appendChild(el);
+  return el;
+}
+function startMenuFloat(){
+  stopMenuFloat();
+  if(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const tick=function(){
+    spawnMenuFloat();
+    menuFloatTimer=setTimeout(tick,2200+Math.random()*2300);
+  };
+  menuFloatTimer=setTimeout(tick,700);
+}
+function stopMenuFloat(){
+  clearTimeout(menuFloatTimer); menuFloatTimer=0;
+  const box=$('#menuFloat'); if(box) box.innerHTML='';
 }
 function row(a,b,cls){ return '<div class="row'+(cls?' '+cls:'')+'"><span>'+a+'</span><b>'+b+'</b></div>'; }
 function esc(t){ return String(t).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
@@ -2097,7 +2188,7 @@ function calcScore(t,c,d,racha,v){
 /* Puntuación de una partida perdida: proporcional al recorrido (pct de 0 a 1). Queda siempre por debajo de una victoria normal */
 function calcScoreLose(pct){ return Math.max(0,Math.round(Math.min(1,Math.max(0,pct))*SCORE.DERROTA_MAX)); }
 
-const GAME_VERSION = '1.29';
+const GAME_VERSION = '1.30';
 const CREADOR = 'ChemaJuveGames';   // firma (esquina inferior izquierda del menú). Vacío = oculta
 const REC_PAGE = 20;         // filas por página del ranking
 
@@ -2189,9 +2280,12 @@ function finishWin(){
   let h = row('PUNTUACIÓN',score) + row('TIEMPO',fmt(t)) + row('CHOQUES',G.crashes) + row('RETRASOS',G.delays) + row('MEJOR RACHA',G.bestStreak);
   h += row('MODO',NAMES[m]);
   h += isRec ? '<div class="row"><span class="badge">¡NUEVO RÉCORD!</span><b>'+score+' PTS</b></div>' : row('TU MEJOR',Math.max(prev,score)+' PTS');
-  nuevosL.forEach(function(l){ h += '<div class="row me"><span class="badge">¡LOGRO!</span><b>'+esc(l.nombre)+'</b></div>'; });
-  if(m===0 && DATA.winsM[0]===1) h += '<div class="row me"><span class="badge">¡DESBLOQUEADO!</span><b>MODO VUELTA</b></div>';
-  if(!evAntes && evacOk()) h += '<div class="row me"><span class="badge">¡DESBLOQUEADO!</span><b>MINIJUEGO EVACUACIÓN</b></div>';
+  let ach = '';
+  nuevosL.forEach(function(l){ ach += '<div class="row me"><span class="badge">¡LOGRO!</span><b>'+esc(l.nombre)+'</b></div>'; });
+  let nDesb = 0;
+  if(m===0 && DATA.winsM[0]===1){ ach += '<div class="row me"><span class="badge">¡DESBLOQUEADO!</span><b>MODO VUELTA</b></div>'; nDesb++; }
+  if(!evAntes && evacOk()){ ach += '<div class="row me"><span class="badge">¡DESBLOQUEADO!</span><b>MINIJUEGO EVACUACIÓN</b></div>'; nDesb++; }
+  if(ach) h += '<details class="endAch"><summary>'+(nDesb?'LOGROS Y DESBLOQUEOS':'LOGROS')+' ('+(nuevosL.length+nDesb)+')</summary><div class="achRows">'+ach+'</div></details>';
   $('#winStats').innerHTML = h;
   $('#winTitle').innerHTML = m ? '¡LLEGASTE<br>A LA CERVE!' : '¡HAS LLEGADO<br>A LA ESTACIÓN!';
   drawWinArt(m);
@@ -2240,7 +2334,7 @@ function finishLose(){
 let recTab=0, recPage=0, recHl=null;
 function logrosHtml(){
   const lg=DATA.logros||{}; let n=0, lh='';
-  LOGROS.forEach(function(l){const ok=!!lg[l.id]; if(ok)n++; lh+=row(esc(l.nombre),esc(l.desc),ok?'me':'dim');});
+  LOGROS.forEach(function(l){const ok=!!lg[l.id]; if(ok)n++; const tapado=!vueltaOk()&&/vuelta/i.test(l.id); lh+=row(tapado?'🔒 ???':esc(l.nombre),tapado?'???':esc(l.desc),ok?'me':'dim');});
   return {n:n,html:lh};
 }
 function renderRecords(hl){
@@ -2298,7 +2392,7 @@ function renderRecords(hl){
 }
 function showRecords(hl,tab){
   if(tab!==undefined){ recTab=tab; recPage=0; }
-  if(recTab===1 && !vueltaOk()) recTab=0;
+  if((recTab===1 && !vueltaOk()) || (recTab===2 && !evacOk())) recTab=0;
   syncModes(); renderRecords(hl);
   $('#rTabN').classList.toggle('sel',recTab===0); $('#rTabM').classList.toggle('sel',recTab===1); $('#rTabE').classList.toggle('sel',recTab===2);
   showScreen('s-rec');
@@ -2384,7 +2478,7 @@ function musicPlay(){ if(musOn||!AC||!DATA.music) return; musOn=true; musStep=0;
 function musicStop(){ musOn=false; clearInterval(musTimer); }
 function toggleMusic(){
   DATA.music=!DATA.music; save(); syncMusic();
-  if(DATA.music){ if(G.state==='play' && !G.paused) musicPlay(); } else musicStop();
+  if(DATA.music){ if(G.state==='play' && !G.paused) musicPlay(); } else { musicStop(); stopTitleMusic(); }
 }
 function syncMusic(){
   document.querySelectorAll('.musTxt').forEach(function(b){ b.textContent='MÚSICA: '+(DATA.music?'SÍ':'NO'); });
@@ -2405,7 +2499,15 @@ function start(){
 /* Instrucciones */
 function renderHelp(){
   const n='<b style="color:var(--y);font-weight:400">'+TOTAL_M+' metros</b>', y='<b style="color:var(--y);font-weight:400">';
-  $('#helpIntro').innerHTML = 'Sales de La Cerve y tienes que recorrer '+n+' de calles (unas peatonales y otras con tráfico) hasta la estación, donde te espera Rosana. '+y+'IDA</b>: hacia la estación. '+y+'VUELTA</b> (se desbloquea al ganar una IDA): tienes un apretón y hay que volver corriendo a La Cerve.';
+  $('#helpControls').innerHTML = isTouchDevice()
+    ? '<dt>◀ ▶ DERECHA</dt><dd>botones de flechas de la derecha: esquivar</dd>'
+    + '<dt>▲ IZQUIERDA</dt><dd>botón de arriba de la izquierda: acelerar (más riesgo)</dd>'
+    + '<dt>▼ IZQUIERDA</dt><dd>botón de abajo de la izquierda: frenar (más control)</dd>'
+    + '<dt>MANTÉN</dt><dd>los botones actúan mientras los mantienes pulsados, y puedes pulsar varios a la vez</dd>'
+    : '<dt>IZQ / DER</dt><dd>o A / D: esquivar</dd>'
+    + '<dt>ARRIBA</dt><dd>o W: acelerar (más riesgo)</dd>'
+    + '<dt>ABAJO</dt><dd>o S: frenar (más control)</dd>';
+  $('#helpIntro').innerHTML = 'Sales de La Cerve y tienes que recorrer '+n+' de calles (unas peatonales y otras con tráfico) hasta la estación, donde te espera Rosana. '+y+'IDA</b>: hacia la estación.'+(vueltaOk()?' '+y+'VUELTA</b>: tienes un apretón y hay que volver corriendo a La Cerve.':'');
 }
 /* ================= MINIJUEGO 3: EVACUACIÓN =================
    Se desbloquea al ganar la IDA y la VUELTA. 1) Una línea va y viene por una barra: páala en el centro (3 intentos).
@@ -2415,7 +2517,7 @@ const evacOk = function(){ return (DATA.winsM[0]|0)>=1 && (DATA.winsM[1]|0)>=1; 
 let EV=null, evRaf=0;
 function evMix(a,b,t){ const f=function(h){ return [1,3,5].map(i=>parseInt(h.substr(i,2),16)); }, x=f(a), y=f(b); return 'rgb('+x.map((v,i)=>Math.round(v+(y[i]-v)*t)).join(',')+')'; }
 function evacStart(){
-  if(!evacOk()) return; initAudio(); musicStop();
+  if(!evacOk()){ toast('🔒 ???',1200); return; } initAudio(); musicStop(); stopTitleMusic();
   EV={ph:'ready',pos:.0,dir:1,tries:EVAC.INTENTOS,miss:0,prec:0,gauge:0,left:EVAC.TIEMPO,fl:0,shake:0,t:0,last:performance.now(),score:0,msg:''};
   showScreen('s-evac'); evacUI(); cancelAnimationFrame(evRaf); evRaf=requestAnimationFrame(evacLoop);
 }
@@ -2423,8 +2525,8 @@ function evacUI(){
   const end=EV.ph==='win'||EV.ph==='lose';
   $('#evCv').style.width=end?'58%':'';          // al acabar, el dibujo se encoge para que quepan resultados y botones
   $('#bEvTap').style.display=end?'none':''; $('#bEvAgain').style.display=end?'':'none';
-  $('#bEvTap').textContent = EV.ph==='ready'?'¡EMPEZAR!' : EV.ph==='mash'||EV.ph==='aimOk'?'¡¡PULSA!!' : '¡YA!';
-  $('#evStats').style.display=end?'':'none'; $('#evMsg').textContent=end?EV.msg:(EV.ph==='ready'?'Para la línea en el centro y luego aprieta sin parar.':'');
+  $('#bEvTap').textContent = EV.ph==='ready'?'¡EMPEZAR!' : EV.ph==='mash'||EV.ph==='aimOk'?(isTouchDevice()?'¡¡TOCA!!':'¡¡PULSA!!') : '¡YA!';
+  $('#evStats').style.display=end?'':'none'; $('#evMsg').textContent=end?EV.msg:(EV.ph==='ready'?(isTouchDevice()?'Toca para parar la línea en el centro y luego toca sin parar.':'Para la línea en el centro y luego aprieta sin parar.'):'');
   $('#evTitle').textContent = EV.ph==='win'?'¡EVACUADO!' : EV.ph==='lose'?'¡NO LLEGASTE!' : 'EVACUACIÓN';
 }
 function evacEnd(win,why){
@@ -2491,7 +2593,8 @@ function evacDraw(){
     for(let i=0;i<EVAC.INTENTOS;i++) R(bx+i*9,by+bh+3,7,5,i<EV.tries?'#e0364a':'#8c93a3');
     text('INTENTOS',bx+EVAC.INTENTOS*9+2,by+bh+3,'#4d5360',1);
   }
-  const msg = ph==='ready'?'PULSA PARA EMPEZAR' : ph==='aim'?'PARA LA LINEA EN EL CENTRO' : ph==='aimFail'?'FALLASTE!' : ph==='aimOk'?'PERFECTO! AHORA APRIETA!' : ph==='mash'?'APRIETA SIN PARAR!!' : win?'PLOP!' : 'NO LLEGO...';
+  const toc=isTouchDevice();
+  const msg = ph==='ready'?(toc?'TOCA PARA EMPEZAR':'PULSA PARA EMPEZAR') : ph==='aim'?'PARA LA LINEA EN EL CENTRO' : ph==='aimFail'?'FALLASTE!' : ph==='aimOk'?(toc?'PERFECTO! AHORA TOCA!':'PERFECTO! AHORA APRIETA!') : ph==='mash'?(toc?'TOCA SIN PARAR!!':'APRIETA SIN PARAR!!') : win?'PLOP!' : 'NO LLEGO...';
   text(msg,80,5,ph==='aimFail'||lose?'#c0272d':'#1d2433',1,true);
   // personaje sentado en el váter
   const sx=(EV.shake>0?(Math.floor(t*60)%2?2:-2):0), cx=80+sx, sk=evMix('#dcae82','#e0675a',clamp(stress,0,1)), jn='#4f7fb5', wh='#f4f4f2', gr='#0a7a3a', hr='#26262c';
@@ -2521,12 +2624,16 @@ document.addEventListener('keydown',function(e){                                
 },true);
 const vueltaOk = function(){ return (DATA.winsM[0]|0)>=1; };      // la VUELTA se desbloquea con una IDA ganada
 function syncModes(){
-  const ok=vueltaOk();
-  $('#bPlayV').disabled=!ok; $('#bPlayV').textContent = ok ? 'JUGAR: VUELTA' : 'VUELTA: GANA LA IDA';
-  $('#rTabM').disabled=!ok;
-  const eo=evacOk(); $('#bPlayE').disabled=!eo; $('#bPlayE').textContent = eo ? 'JUGAR: EVACUACIÓN' : 'EVACUACIÓN: GANA IDA Y VUELTA';
+  const ok=vueltaOk(), bv=$('#bPlayV');
+  bv.disabled=false; bv.classList.toggle('locked',!ok); bv.setAttribute('aria-label',ok?'Jugar: Vuelta':'Modo bloqueado');
+  bv.textContent = ok ? 'JUGAR: VUELTA' : '🔒 ???';
+  $('#rTabM').disabled=!ok; $('#rTabM').textContent = ok ? 'VUELTA' : '🔒 ???';
+  const eo=evacOk(), be=$('#bPlayE');
+  be.disabled=false; be.classList.toggle('locked',!eo); be.setAttribute('aria-label',eo?'Jugar: Evacuación':'Modo bloqueado');
+  be.textContent = eo ? 'JUGAR: EVACUACIÓN' : '🔒 ???';
+  $('#rTabE').disabled=!eo; $('#rTabE').textContent = eo ? 'EVACUACIÓN' : '🔒 ???';
 }
-function play(m){ if(m===1 && !vueltaOk()) return; DATA.mode=m; save(); showIntro(); }
+function play(m){ if(m===1 && !vueltaOk()){ toast('🔒 ???',1200); return; } stopTitleMusic(); DATA.mode=m; save(); showIntro(); }
 
 /* Presentación previa: el mensaje aparece y el texto se escribe letra a letra. Pulsa el mensaje para saltarlo. */
 let introTimer=0, introDone=false, introCur=INTRO.ida;
@@ -2641,8 +2748,7 @@ on('#s-title',titleTap); on('#bPlay',()=>play(0)); on('#bPlayV',()=>play(1)); on
 $('#mailBox').addEventListener('click',()=>{ if(!introDone) introFinish(); });
 $('#speechBox').addEventListener('click',()=>{ if(!introDone) introFinish(); });
 on('#bHelp',()=>{ renderHelp(); showScreen('s-help'); }); on('#bHelpOk',()=>showScreen('s-menu'));
-on('#bRec',()=>showRecords(undefined,DATA.mode|0)); on('#bSettings',()=>{ syncSoundBtn(); syncMusic(); showScreen('s-settings'); }); on('#bSettingsBack',()=>showScreen('s-menu')); on('#rBack',()=>showScreen('s-menu'));
-on('#rClear',()=>{ if(confirm('¿Borrar tus récords, logros y progreso de este navegador?')){ DATA.runs=[];DATA.runsM=[];DATA.plays=0;DATA.wins=0;DATA.winsM=[0,0];DATA.evacWins=0;DATA.evacBest=0;DATA.evacRuns=[];DATA.logros={};DATA.bestStreak=0;DATA.mode=0; save(); showRecords(undefined,0); } });
+on('#bRec',()=>showRecords(undefined,DATA.mode|0)); on('#bSettings',()=>{ syncSoundBtn(); syncMusic(); syncFsBtn(); showScreen('s-settings'); }); on('#bSettingsBack',()=>showScreen('s-menu')); on('#rBack',()=>showScreen('s-menu'));
 $('#chatClose').addEventListener('click',function(e){ e.preventDefault(); e.stopPropagation(); hideChatNotice(); }); $('#chatClose').addEventListener('pointerdown',function(e){ e.stopPropagation(); });
 on('#bMus',toggleMusic); on('#bMusP',toggleMusic); hMus.addEventListener('click',()=>{ initAudio(); toggleMusic(); });
 function changeRecPage(delta){ const next=recPage+delta; if(next<0) return; recPage=next; $('#recList').scrollTop=0; renderRecords(); }
@@ -2653,7 +2759,7 @@ const FS_EL=document.documentElement, FS_REQ=FS_EL.requestFullscreen||FS_EL.webk
 function fsOn(){ return !!(document.fullscreenElement||document.webkitFullscreenElement); }
 function syncFsBtn(){
   const b=$('#bFs'); if(!b) return;
-  b.style.display = (FS_REQ && document.body.classList.contains('touch')) ? '' : 'none';
+  b.style.display = FS_REQ ? '' : 'none';
   b.textContent = fsOn() ? 'SALIR DE PANTALLA COMPLETA' : 'PANTALLA COMPLETA';
 }
 function toggleFs(){
@@ -2665,6 +2771,31 @@ function toggleFs(){
 on('#bFs',toggleFs);
 ['fullscreenchange','webkitfullscreenchange'].forEach(function(ev){ document.addEventListener(ev,function(){ syncFsBtn(); setTimeout(layout,150); }); });
 syncFsBtn(); addEventListener('touchstart',function(){ setTimeout(syncFsBtn,0); },{passive:true,once:true});
+/* Banner de pantalla completa: solo la primera visita, arriba, sin bloquear EMPEZAR.
+   Si no se toca desaparece solo a los 5 s. Sin soporte (iPhone Safari) no sale. */
+const FS_BANNER_KEY='rosana.fsBanner.v1';
+let fsBannerTimer=0;
+function hideFsBanner(){
+  const b=$('#fsBanner'); if(!b) return;
+  clearTimeout(fsBannerTimer);
+  b.classList.remove('on');
+  setTimeout(function(){ if(!b.classList.contains('on')) b.style.display='none'; },500);
+}
+function maybeShowFsBanner(){
+  const b=$('#fsBanner'); if(!b || !FS_REQ || fsOn()) return;
+  let seen=false;
+  try{ seen=!!localStorage.getItem(FS_BANNER_KEY); if(!seen) localStorage.setItem(FS_BANNER_KEY,'1'); }catch(e){}
+  if(seen) return;
+  b.style.display='flex';
+  requestAnimationFrame(function(){ requestAnimationFrame(function(){ b.classList.add('on'); }); });
+  fsBannerTimer=setTimeout(hideFsBanner,5000);
+}
+$('#fsBanner').addEventListener('click',function(e){
+  e.preventDefault(); e.stopPropagation();
+  hideFsBanner();
+  if(!fsOn()) toggleFs();
+});
+maybeShowFsBanner();
 on('#bSnd',()=>{ DATA.sound=!DATA.sound; save(); syncSoundBtn(); sfx.blip(); });
 on('#bResume',()=>setPause(false)); on('#bQuit',()=>{ G.paused=false; toMenu(); });
 on('#wAgain',start); on('#wSave',saveRun); on('#wMenu',toMenu);
@@ -2735,9 +2866,10 @@ function titleTick(){
     titleStep++; titleNext+=.2;
   }
 }
-function titleMusic(){ initAudio(); if(titleTimer||!AC) return; titleStep=0; titleTimer=setInterval(titleTick,50); $('#bTitle').textContent='EMPEZAR'; }
-function titleExit(){ clearInterval(titleTimer); titleTimer=0; showScreen('s-menu'); }
-function titleTap(){ if(titleTimer||!(window.AudioContext||window.webkitAudioContext)) titleExit(); else titleMusic(); }   // 1er toque: música; 2º: entrar
+function titleMusic(){ initAudio(); if(titleTimer||!AC||!DATA.music) return; titleStep=0; titleNext=0; titleTimer=setInterval(titleTick,50); }
+function stopTitleMusic(){ clearInterval(titleTimer); titleTimer=0; }
+function titleExit(){ syncModes(); showScreen('s-menu'); }
+function titleTap(){ titleMusic(); titleExit(); }   // un solo toque: EMPEZAR entra al menú y desbloquea el audio
 setInterval(function(){ if($('#s-title').classList.contains('on')) drawTitleArt(); },100);
 /* ---- EL VÁTER DE LA CERVE: al llegar aparece radiante, con halos de luz y estrellitas ---- */
 function disco(cx,cy,r,col){ for(let dy=-r;dy<=r;dy++){ const w=Math.floor(Math.sqrt(r*r-dy*dy))*2+1; R(cx-(w>>1),cy+dy,w,1,col); } }
@@ -2764,7 +2896,7 @@ const VATER_SPR=function(){ return spr('vater',48,52,function(){ halosVater(24,2
 function drawWinArt(v){ const c=$('#winArt'); if(v) drawVaterArt(c); else drawStationArt(c); }
 setInterval(function(){ if($('#s-win').classList.contains('on') && G.up) drawVaterArt($('#winArt')); },120);
 
-if(location.search.indexOf('test=1')>=0) window.__rosanaTest={toast:toast,showChatNotice:showChatNotice,G:G,evacStart:evacStart,showRecords:showRecords,showScreen:showScreen,saveRun:saveRun,DATA:DATA,get EV(){return EV;},evacEnd:evacEnd};
+if(location.search.indexOf('test=1')>=0) window.__rosanaTest={toast:toast,showChatNotice:showChatNotice,G:G,evacStart:evacStart,showRecords:showRecords,showScreen:showScreen,saveRun:saveRun,DATA:DATA,get EV(){return EV;},evacEnd:evacEnd,finishWin:finishWin,finishLose:finishLose,start:start,spawnMenuFloat:spawnMenuFloat,menuFloatPool:menuFloatPool,syncModes:syncModes};
 layout();
 if(window.ResizeObserver) new ResizeObserver(layout).observe(stage);
 addEventListener('resize',layout); addEventListener('orientationchange',()=>setTimeout(layout,150));
