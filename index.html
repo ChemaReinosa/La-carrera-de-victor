@@ -85,11 +85,15 @@ dt{color:var(--y)}
 .tabs .btn.sel{background:var(--y);box-shadow:0 calc(var(--u)*1.5px) 0 var(--o),0 0 0 calc(var(--u)*.8px) var(--ink)}
 .row.dim{opacity:.55}
 #hItem{color:var(--y);min-width:calc(var(--u)*8px);text-align:center}
-#albumGrid{flex:1;min-height:0;width:100%;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;display:grid;grid-template-columns:repeat(2,1fr);gap:calc(var(--u)*2px);align-content:start;padding:2px}
-.cromo{background:var(--card);border:calc(var(--u)*.8px) solid var(--ink);box-shadow:0 calc(var(--u)*1.2px) 0 rgba(0,0,0,.35);padding:calc(var(--u)*2px);display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*1px);text-align:center}
+#albumGrid{flex:1;min-height:0;width:100%;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;display:grid;grid-template-columns:repeat(2,1fr);gap:calc(var(--u)*2px);align-content:start;align-items:start;padding:2px}
+.cromo{background:var(--card);border:calc(var(--u)*.8px) solid var(--ink);box-shadow:0 calc(var(--u)*1.2px) 0 rgba(0,0,0,.35);padding:calc(var(--u)*2px);display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*1px);text-align:center;min-width:0}
 .cromo canvas{width:min(100%,calc(var(--u)*40px));height:auto;aspect-ratio:4/5;image-rendering:pixelated;background:linear-gradient(#bcd8ec,#e8f2d8)}
 .cromo .cn{font-size:max(8px,calc(var(--u)*3.4px));color:var(--ink)}
-.cromo .cf{font-size:max(7px,calc(var(--u)*2.7px));color:#5a4a2a;line-height:1.35}
+.cromo .cf{font-size:max(7px,calc(var(--u)*2.7px));color:#5a4a2a;line-height:1.35;overflow-wrap:anywhere}
+.cromo .cmas{margin-top:calc(var(--u)*1px);background:var(--y);color:var(--ink);border:calc(var(--u)*.6px) solid var(--ink);box-shadow:0 calc(var(--u)*.8px) 0 var(--o);padding:calc(var(--u)*1.4px) calc(var(--u)*3px);font:inherit;font-size:max(8px,calc(var(--u)*3px));line-height:1;cursor:pointer;min-height:max(24px,calc(var(--u)*7px))}
+.cromo .cmas:active{transform:translateY(calc(var(--u)*.8px));box-shadow:none}
+.cromo .cextra{display:none;width:100%;flex-direction:column;gap:calc(var(--u)*1.5px);border-top:calc(var(--u)*.5px) dashed #b8a888;padding-top:calc(var(--u)*1.5px);margin-top:calc(var(--u)*.5px)}
+.cromo.abierto .cextra{display:flex}
 .cromo.locked .cn,.cromo.locked .cf{color:#8a8a7a}
 #helpSave{width:96%;text-align:left;background:var(--card);border:calc(var(--u)*.8px) solid var(--ink);box-shadow:0 calc(var(--u)*1.2px) 0 rgba(0,0,0,.35);padding:calc(var(--u)*3px);display:flex;flex-direction:column;gap:calc(var(--u)*2px)}
 #helpSave h3{margin:0;font-size:max(10px,calc(var(--u)*4.6px));color:var(--a);text-align:center}
@@ -2003,11 +2007,12 @@ function recogerItem(){
 
 /* ---- Álbum de personajes: un cromo por personaje con el que te cruzas ---- */
 function albumList(){
-  const list=ESPECIALES.map(function(q,i){ return {id:q.id,nombre:q.nombre,frase:q.frases[0],
+  const list=ESPECIALES.map(function(q,i){ return {id:q.id,nombre:q.nombre,frase:q.frases[0],frases:q.frases.slice(),
     spr:function(){ return specialSpr({special:i},true,0); }}; });
-  BOSS_NOMBRES.forEach(function(nom,t){ list.push({id:'boss'+t,nombre:nom,frase:DIALOGOS.ida.poli[t][0],
+  BOSS_NOMBRES.forEach(function(nom,t){ list.push({id:'boss'+t,nombre:nom,frase:DIALOGOS.ida.poli[t][0],frases:DIALOGOS.ida.poli[t].slice(),
     spr:function(){ return bossSpr(t); }}); });
   list.push({id:'rosana',nombre:'ROSANA',frase:'Tengo muchas ganas de hacer cositas contigo. ❤️',
+    frases:['Tengo muchas ganas de hacer cositas contigo. ❤️'],
     spr:function(){ return spr('rosanaAlbum',24,34,function(){ g.save(); g.translate(-2,-60); rosanaPaint(8); g.restore(); }); }});
   return list;
 }
@@ -2049,7 +2054,25 @@ function renderAlbum(){
     if(!ok){ x.globalCompositeOperation='source-in'; x.fillStyle='rgba(20,26,38,.55)'; x.fillRect(0,0,96,120); x.globalCompositeOperation='source-over'; }   // silueta sin revelar
     const nom=document.createElement('div'); nom.className='cn'; nom.textContent=ok?c.nombre:'???';
     const fr=document.createElement('div'); fr.className='cf'; fr.textContent=ok?c.frase:'Cruzaos por la calle para desbloquearlo.';
-    card.appendChild(cv2); card.appendChild(nom); card.appendChild(fr); grid.appendChild(card);
+    card.appendChild(cv2); card.appendChild(nom); card.appendChild(fr);
+    // Desplegable con el resto de frases: recogido por defecto para no amontonar la rejilla.
+    // Solo en cromos desbloqueados con más de una frase; los bloqueados no revelan nada.
+    if(ok && c.frases && c.frases.length>1){
+      const extra=document.createElement('div'); extra.className='cextra';
+      c.frases.slice(1).forEach(function(f){
+        const d=document.createElement('div'); d.className='cf'; d.textContent=f; extra.appendChild(d);
+      });
+      const btn=document.createElement('button'); btn.type='button'; btn.className='cmas';
+      btn.textContent='+ FRASES'; btn.setAttribute('aria-expanded','false');
+      btn.setAttribute('aria-label','Ver todas las frases de '+c.nombre);
+      btn.addEventListener('click',function(){
+        const abierto=card.classList.toggle('abierto');
+        btn.textContent=abierto?'− FRASES':'+ FRASES';
+        btn.setAttribute('aria-expanded',abierto?'true':'false');
+      });
+      card.appendChild(btn); card.appendChild(extra);
+    }
+    grid.appendChild(card);
   });
   grid.scrollTop=0;
 }
