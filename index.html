@@ -87,7 +87,7 @@ dt{color:var(--y)}
 #hItem{color:var(--y);min-width:calc(var(--u)*8px);text-align:center}
 #albumGrid{flex:1;min-height:0;width:100%;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;display:grid;grid-template-columns:repeat(2,1fr);gap:calc(var(--u)*2px);align-content:start;padding:2px}
 .cromo{background:var(--card);border:calc(var(--u)*.8px) solid var(--ink);box-shadow:0 calc(var(--u)*1.2px) 0 rgba(0,0,0,.35);padding:calc(var(--u)*2px);display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*1px);text-align:center}
-.cromo canvas{width:calc(var(--u)*22px);height:calc(var(--u)*30px);image-rendering:pixelated;background:linear-gradient(#bcd8ec,#e8f2d8)}
+.cromo canvas{width:min(100%,calc(var(--u)*40px));height:auto;aspect-ratio:4/5;image-rendering:pixelated;background:linear-gradient(#bcd8ec,#e8f2d8)}
 .cromo .cn{font-size:max(8px,calc(var(--u)*3.4px));color:var(--ink)}
 .cromo .cf{font-size:max(7px,calc(var(--u)*2.7px));color:#5a4a2a;line-height:1.35}
 .cromo.locked .cn,.cromo.locked .cf{color:#8a8a7a}
@@ -781,12 +781,12 @@ const ESPECIALES=[
  {id:'buzo',nombre:'CHIRRI',custom:'buzo',height:46,frases:['¿CUAL ES EL ANIMAL QUE HACE: UH UH?','A VER TIO NO SE NI DONDE ESTOY.','ESTOY AHUMADO.']},   // Buzo: traje de submarinista, aletas y un cigarro en la boca (sprite propio: buzoSpr)
  {id:'sosa',nombre:'SOSA',custom:'sosa',height:46,frases:['MIRA QUE FUNKO ACABO DE PILLAR.','VOY A UNA REUNIÓN DEL PRC','¿ALGUIEN HA VISTO A TANIA?']},   // Sosa, barbudo y coleccionista de FunkoPop (sprite propio: sosaSpr)
  {id:'decelis',nombre:'DJDECELIS',custom:'decelis',height:46,ancho:26,frases:['AQUÍ EL DJ, PONGO LA SESIÓN.','CUALQUIER TIEMPO PASADO SONABA MEJOR.','PINCHO REMEMBER HASTA QUE SALGA EL SOL.']},   // DjDeCelis, DJ calvo y muy gordo con gafas de sol (sprite propio: decelisSpr)
- {id:'ruben',nombre:'RUBEN',custom:'ruben',height:58,ancho:34,frases:['HEY, QUE PASA HERMANO..','ESTO NO SE APAGA, HERMANO.','HERMANO, ¿HAS VISTO AL COSGAYA?']},   // Ruben, enorme, barba frondosa, gorra y altavoz al hombro (sprite propio: rubenSpr)
+ {id:'ruben',nombre:'RUBEN',custom:'ruben',height:64,ancho:34,frases:['HEY, QUE PASA HERMANO..','ESTO NO SE APAGA, HERMANO.','HERMANO, ¿HAS VISTO AL COSGAYA?']},   // Ruben, enorme y casi tan grande como Joson, barba frondosa, gorra y altavoz al hombro (sprite propio: rubenSpr)
  {id:'joson',nombre:'JOSON',custom:'joson',height:52,frases:['QUE PASA, FIERA.','HOY TOCA PARTIDITO, ¿IRÁS A VERME?','HALA NAVAL, NAVAL, NAVAL...']},   // Joson, alto, moreno, chándal azul y blanco (sprite propio: josonSpr)
- {id:'a2',nombre:'AMIGO 2',skin:'#a56b4c',hair:'#171a23',shirt:'#c48751',height:44,style:'short',eyes:'#302b2b',glasses:true,item:'camera',frases:['EH, ¡YO A TI TE CONOZCO DEL CENTRO!','¿VIENES A TOMAR ALGO?','NO ME JODAS, SI ES EL AUTENTICO VICTOR']},
- {id:'a3',nombre:'AMIGO 3',skin:'#aa7050',hair:'#121722',shirt:'#ae79c9',height:45,style:'long',eyes:'#302b2b',glasses:true,item:'notebook',frases:['HASTA LUEGO.','NOS VEMOS LUEGO.','ADIOS, FIGURA.']},
- {id:'a4',nombre:'AMIGO 4',skin:'#ecc4a5',hair:'#1a1a22',shirt:'#4a9a88',height:45,style:'curly',eyes:'#302b2b',glasses:true,item:'keys',frases:['MIRA EL HERMANO DE JOSON','¿VAS AL NAVAL?','ADIOS JOSOTO JUNIOR.']},
- {id:'a5',nombre:'AMIGO 5',skin:'#c99573',hair:'#151820',shirt:'#d46b63',height:45,style:'mohawk',eyes:'#302b2b',glasses:false,item:'none',frases:['¿VAS A VER AL RACING ESTE FINDE?','AYER NO TE VI EN CLASE DE CANTO.','BONITAS GAFAS.']}
+ {id:'a2',nombre:'AMIGO',skin:'#bd8763',hair:'#171a23',shirt:'#c48751',height:44,style:'short',eyes:'#302b2b',glasses:true,item:'camera',frases:['EH, ¡YO A TI TE CONOZCO DEL CENTRO!','¿VIENES A TOMAR ALGO?','NO ME JODAS, SI ES EL AUTENTICO VICTOR']},
+ {id:'a3',nombre:'LUCI',skin:'#f4cdaa',hair:'#2a1a1e',shirt:'#ae79c9',height:45,style:'long',chica:true,eyes:'#302b2b',glasses:false,item:'notebook',frases:['HASTA LUEGO.','NOS VEMOS LUEGO.','ADIOS, FIGURA.']},   // chica de melena oscura y piel clara, sin gafas, con su libreta amarilla
+ {id:'a4',nombre:'ROMÁN',skin:'#e3ac82',hair:'#3a2618',shirt:'#b03028',height:45,style:'short',beard:true,plaid:true,eyes:'#302b2b',glasses:false,item:'laptop',frases:['MIRA EL HERMANO DE JOSON','¿VAS AL NAVAL?','ADIOS JOSOTO JUNIOR.']},   // barba frondosa, pelo corto, camisa de cuadros roja de leñador y portátil en la mano
+ {id:'a5',nombre:'MIKE',skin:'#c99573',hair:'#151820',shirt:'#f1f3f6',height:45,style:'crest',muscle:true,tank:true,eyes:'#302b2b',glasses:false,item:'dumbbell',frases:['Hay que ponerse en forma, Víctor.','AYER NO TE VI EN CLASE DE CANTO.','BONITAS GAFAS.']}   // muy musculoso, tirantes blancos, pelo corto con un poco de cresta y brazos muy fuertes
 ];
 /* Sprite pixel art propio para los cinco compañeros; anclaje centro-inferior. */
 /* El balbontin del pueblo: pelo oscuro peinado hacia arriba con entradas y sienes plateadas, gafas negras gruesas cuadradas,
@@ -1106,23 +1106,24 @@ function decelisSpr(o,front,ph){
   R(c-20,y+31,3,3,sk);
  });
 }
-/* Ruben: enorme, con una barba frondosa (larga y muy ancha), gorra y un altavoz gigante al hombro. */
+/* Ruben: enorme y casi tan grande como Joson, con una barba frondosa (larga y muy ancha), gorra y un altavoz gigante al hombro.
+   Alto y algo más estrecho que antes: si es muy ancho, el álbum lo escala por anchura y sale achaparrado junto a Joson. */
 function rubenSpr(o,front,ph){
- const h=58, y=h-44, c=31, sk='#b98462', skD='#9a6a4b', bd='#1b1714', bdH='#3b332d', sh='#7a2e2e', shD='#5c2121', jn='#2a2d38', cp='#1e2a44';
- return spr('special|ruben|'+(front?1:0)+'|'+ph,62,h,function(){
-  R(c-24,h-3,48,3,'rgba(0,0,0,.3)');
-  R(c-13,h-19,11,16+(ph?1:0),jn);R(c+2,h-19,11,16-(ph?1:0),jn);R(c-14,h-4,12,3,'#15161c');R(c+2,h-4,12,3,'#15161c');   // piernas y zapatillas
-  R(c-21,y+16,42,24,sh);R(c-21,y+38,42,2,shD);R(c-19,y+18,38,2,'rgba(255,255,255,.12)');                                 // torso enorme
-  R(c-27,y+18,7,18,sh);R(c-27,y+36,7,5,sk);R(c+20,y+18,7,18,sh);R(c+20,y+36,7,5,sk);                                       // brazos y manos
-  R(c-27,y+18,1,18,shD);
-  // altavoz gigante al hombro (derecha del dibujo): caja, asa, dos conos y tweeter
-  R(c+12,y+1,18,2,'#6b6f78');R(c+14,y,14,1,'#6b6f78');                                                                      // asa
-  R(c+11,y+3,20,19,'#16161a');R(c+11,y+3,20,1,'#33363e');R(c+11,y+3,1,19,'#33363e');
-  R(c+13,y+6,16,14,'#22242a');R(c+15,y+8,12,10,'#575c66');R(c+17,y+10,8,6,'#16161a');R(c+19,y+12,4,2,'#8c92a0');           // cono grande
-  R(c+22,y+4,5,3,'#9aa0ab');R(c+23,y+5,3,1,'#16161a');                                                                      // tweeter
-  R(c+13,y+20,3,1,'#e03a3a');R(c+27,y+20,2,1,'#6be06b');                                                                    // pilotos
-  R(c+12,y+22,18,2,'#16161a');                                                                                              // descansa en el hombro
-  if(front){ R(c-14,y+21,6,1,'#c9c0b0');R(c-7,y+20,3,3,'#c9c0b0'); }                                                         // cadena al cuello
+ const h=64, y=5, c=28, sk='#b98462', skD='#9a6a4b', bd='#1b1714', bdH='#3b332d', sh='#7a2e2e', shD='#5c2121', jn='#2a2d38', cp='#1e2a44';
+ return spr('special|ruben|'+(front?1:0)+'|'+ph,56,h,function(){
+  R(c-21,h-3,42,3,'rgba(0,0,0,.3)');
+  R(c-12,h-20,10,17+(ph?1:0),jn);R(c+2,h-20,10,17-(ph?1:0),jn);R(c-13,h-4,11,3,'#15161c');R(c+2,h-4,11,3,'#15161c');   // piernas largas y zapatillas
+  R(c-18,y+19,36,26,sh);R(c-18,y+43,36,2,shD);R(c-16,y+21,32,2,'rgba(255,255,255,.12)');                                 // torso enorme y alto
+  R(c-23,y+21,6,22,sh);R(c-23,y+43,6,5,sk);R(c+17,y+21,6,22,sh);R(c+17,y+43,6,5,sk);                                       // brazos y manos
+  R(c-23,y+21,1,22,shD);
+  // altavoz gigante al hombro (derecha del dibujo): caja, asa, cono y tweeter
+  R(c+10,y+2,15,2,'#6b6f78');R(c+12,y+1,11,1,'#6b6f78');                                                                      // asa
+  R(c+9,y+4,17,19,'#16161a');R(c+9,y+4,17,1,'#33363e');R(c+9,y+4,1,19,'#33363e');
+  R(c+11,y+7,13,13,'#22242a');R(c+13,y+9,9,9,'#575c66');R(c+15,y+11,5,5,'#16161a');R(c+16,y+13,3,1,'#8c92a0');           // cono grande
+  R(c+19,y+5,5,3,'#9aa0ab');R(c+20,y+6,3,1,'#16161a');                                                                      // tweeter
+  R(c+11,y+21,3,1,'#e03a3a');R(c+22,y+21,2,1,'#6be06b');                                                                    // pilotos
+  R(c+10,y+23,15,2,'#16161a');                                                                                              // descansa en el hombro
+  if(front){ R(c-13,y+24,6,1,'#c9c0b0');R(c-7,y+23,3,3,'#c9c0b0'); }                                                         // cadena al cuello
   // cabeza, gorra y barba
   R(c-9,y+3,18,17,sk);R(c-10,y+9,1,5,sk);R(c+9,y+9,1,5,sk);
   R(c-10,y,20,6,cp);R(c-9,y-1,18,2,cp);
@@ -1132,10 +1133,10 @@ function rubenSpr(o,front,ph){
     R(c-1,y+10,2,3,skD);                                                                                                  // nariz
   } else { R(c-10,y+5,20,12,bd); }
   // barba muy ancha y larga, desordenada
-  if(!front){ R(c-12,y+11,24,12,bd);R(c-13,y+15,26,6,bd);R(c-10,y+22,20,3,bd); }   // por detrás: pelo y barba asomando
-  else{ R(c-12,y+11,24,9,bd);R(c-15,y+14,30,8,bd);R(c-14,y+22,28,3,bd);R(c-11,y+25,22,3,bd);R(c-7,y+28,14,2,bd);
-  R(c-16,y+16,2,5,bd);R(c+14,y+16,2,5,bd);R(c-13,y+13,2,2,bd);R(c+11,y+13,2,2,bd);
-  for(let i=0;i<7;i++){ R(c-12+i*4,y+17+(i%3)*3,1,3,bdH); } }
+  if(!front){ R(c-12,y+11,24,14,bd);R(c-13,y+17,26,7,bd);R(c-10,y+24,20,4,bd); }   // por detrás: pelo y barba asomando
+  else{ R(c-12,y+11,24,10,bd);R(c-15,y+14,30,9,bd);R(c-14,y+23,28,4,bd);R(c-11,y+27,22,4,bd);R(c-7,y+31,14,3,bd);
+  R(c-16,y+16,2,6,bd);R(c+14,y+16,2,6,bd);R(c-13,y+13,2,2,bd);R(c+11,y+13,2,2,bd);
+  for(let i=0;i<7;i++){ R(c-12+i*4,y+18+(i%3)*4,1,4,bdH); } }
   if(front){ R(c-6,y+14,12,1,'#2a2420');R(c-3,y+16,6,2,'#8a4f45');R(c-2,y+16,4,1,'#e8e0d8'); }                              // bigote y sonrisa entre la barba
  });
 }
@@ -1177,25 +1178,60 @@ function specialSpr(o,front,ph){
  return spr('special|'+q.id+'|'+(front?1:0)+'|'+ph,34,h,function(){
   const y=h-44,sk=q.skin,hr=q.hair,sh=q.shirt;
   R(7,h-3,20,3,'rgba(0,0,0,.3)');
-  R(10,h-16,5,13+(ph?1:0),'#29364b');R(19,h-16,5,13-(ph?1:0),'#29364b');
-  R(9,h-4,7,3,'#161e2c');R(18,h-4,7,3,'#161e2c');
-  R(7,y+16,20,13,sh);R(9,y+17,16,2,'rgba(255,255,255,.18)');
-  R(4,y+17,4,14,sh);R(26,y+17,4,14,sh);
-  R(4,y+30,4,4,sk);R(26,y+30,4,4,sk);
+  if(q.muscle){   // Mike: piernas gruesas, torso ancho de tirantes y brazos muy fuertes al descubierto
+    R(8,h-16,7,13+(ph?1:0),'#29364b');R(19,h-16,7,13-(ph?1:0),'#29364b');
+    R(7,h-4,8,3,'#161e2c');R(19,h-4,8,3,'#161e2c');
+    R(6,y+16,22,14,sh);R(6,y+28,22,2,'#c9ced6');                              // camiseta de tirantes blanca
+    R(6,y+16,4,3,sh);R(24,y+16,4,3,sh);                                       // tirantes sobre los hombros
+    R(10,y+16,14,3,sk);R(13,y+19,8,2,sk);                                     // escote: pecho al aire
+    R(0,y+17,7,9,sk);R(27,y+17,7,9,sk);R(0,y+17,7,2,'rgba(255,255,255,.25)');R(27,y+17,7,2,'rgba(255,255,255,.25)');   // bíceps enormes
+    R(1,y+26,5,7,sk);R(28,y+26,5,7,sk);R(1,y+32,5,4,sk);R(28,y+32,5,4,sk);    // antebrazos y puños
+    R(5,y+25,2,3,'rgba(0,0,0,.18)');R(27,y+25,2,3,'rgba(0,0,0,.18)');         // sombra entre bíceps y torso
+  } else {
+    R(10,h-16,5,13+(ph?1:0),'#29364b');R(19,h-16,5,13-(ph?1:0),'#29364b');
+    R(9,h-4,7,3,'#161e2c');R(18,h-4,7,3,'#161e2c');
+    R(7,y+16,20,13,sh);R(9,y+17,16,2,'rgba(255,255,255,.18)');
+    R(4,y+17,4,14,sh);R(26,y+17,4,14,sh);
+    if(q.plaid){   // Román: camisa de cuadros roja tipo leñador (torso y mangas)
+      for(let x=9;x<27;x+=5) R(x,y+16,2,13,'#6e1a14');
+      for(let r=y+18;r<y+29;r+=5) R(7,r,20,2,'#6e1a14');
+      for(let x=12;x<27;x+=5) R(x,y+16,1,13,'#e8c9a0');
+      for(let r=y+21;r<y+29;r+=5) R(7,r,20,1,'#e8c9a0');
+      R(5,y+17,1,14,'#6e1a14');R(28,y+17,1,14,'#6e1a14');
+      R(4,y+21,4,1,'#6e1a14');R(26,y+21,4,1,'#6e1a14');R(4,y+26,4,1,'#6e1a14');R(26,y+26,4,1,'#6e1a14');
+      if(front){ R(16,y+16,2,13,'#8a241c');R(17,y+19,1,1,'#e8c9a0');R(17,y+23,1,1,'#e8c9a0');R(17,y+27,1,1,'#e8c9a0'); }   // botonadura
+    }
+    R(4,y+30,4,4,sk);R(26,y+30,4,4,sk);
+  }
   R(15,y+13,4,4,sk);R(11,y+5,12,11,sk);
-  if(q.style==='long'){R(9,y+3,16,16,hr);R(11,y+6,12,10,sk);R(9,y+12,3,10,hr);R(22,y+12,3,10,hr);}
+  if(q.style==='long'){R(9,y+3,16,13,hr);R(11,y+6,12,10,sk);R(15,y+16,4,3,sk);R(9,y+12,3,12,hr);R(22,y+12,3,12,hr);R(10,y+4,2,6,'rgba(255,255,255,.14)');}   // Luci: melena oscura a los lados hasta los hombros; barbilla y cuello limpios, sin pelo por debajo de la cara
+  else if(q.style==='crest'){R(13,y+1,8,4,hr);R(15,y,4,2,hr);R(11,y+5,12,2,hr);R(10,y+7,2,3,hr);R(22,y+7,2,3,hr);}   // Mike: pelo corto con un poco de cresta
   else if(q.style==='mohawk'){R(14,y,6,5,hr);R(11,y+5,12,3,hr);R(10,y+8,2,4,hr);R(22,y+8,2,4,hr);}
   else if(q.style==='curly'){R(10,y+3,14,5,hr);for(let i=0;i<5;i++)R(10+i*3,y+2+(i%2),3,3,hr);R(10,y+7,2,5,hr);R(22,y+7,2,5,hr);}
   else{R(10,y+3,14,5,hr);R(10,y+8,2,3,hr);R(22,y+8,2,3,hr);}
+  if(q.beard){   // Román: barba frondosa (de frente rodea la mandíbula; por detrás asoma a los lados)
+    const bd='#4a2e1c';
+    if(front){ R(10,y+11,3,7,bd);R(21,y+11,3,7,bd);R(11,y+14,12,5,bd);R(13,y+19,8,2,bd);R(12,y+13,10,1,bd); }
+    else { R(9,y+10,3,7,bd);R(22,y+10,3,7,bd); }
+  }
   if(front){
     R(13,y+10,2,2,q.eyes);R(20,y+10,2,2,q.eyes);
+    if(q.chica){ R(12,y+9,1,1,q.eyes);R(22,y+9,1,1,q.eyes);R(12,y+13,2,1,'rgba(240,140,150,.55)');R(21,y+13,2,1,'rgba(240,140,150,.55)'); }   // Luci: pestañas y colorete
     if(q.glasses){R(11,y+9,6,5,'#111827');R(18,y+9,6,5,'#111827');R(17,y+10,1,1,'#111827');R(13,y+11,2,2,'#a4c1d4');R(20,y+11,2,2,'#a4c1d4');}
-    R(16,y+14,3,1,'#854d40');
+    R(16,y+14,3,1,q.chica?'#c2556e':'#854d40');
+    if(q.beard) R(16,y+15,3,1,'#8a4f45');   // la boca se ve entre la barba
   }
   if(q.item==='airpods'){R(9,y+11,2,5,'#fff');R(23,y+11,2,5,'#fff');}
   if(q.item==='camera'){R(26,y+27,8,7,'#202838');R(28,y+26,4,2,'#66768d');R(29,y+29,3,3,'#9ab4ce');}
   if(q.item==='notebook'){R(25,y+23,8,12,'#f2d98d');R(26,y+24,1,10,'#b77a45');R(28,y+26,4,1,'#b77a45');}
   if(q.item==='keys'){R(29,y+29,3,3,'#cbd3df');R(30,y+32,1,5,'#cbd3df');R(29,y+35,4,1,'#cbd3df');}
+  if(q.item==='laptop'){R(24,y+23,10,8,'#3a4152');R(25,y+24,8,6,'#9fd4e8');R(26,y+25,6,1,'#e8f6fc');R(26,y+27,4,1,'#5a8ab0');R(23,y+31,12,2,'#565e70');R(25,y+31,8,1,'#2c3242');}   // Román: portátil abierto en la mano
+  if(q.item==='dumbbell'){   // Mike: mancuerna en el puño derecho, barra vertical con discos arriba y abajo
+    R(29,y+28,3,11,'#9aa0ab');R(30,y+28,1,11,'#d5dae2');                        // barra plateada
+    R(25,y+25,9,4,'#23262e');R(26,y+26,7,2,'#3a3f4a');R(25,y+25,9,1,'#565e70');   // disco de arriba
+    R(25,y+37,9,4,'#23262e');R(26,y+38,7,2,'#3a3f4a');R(25,y+40,9,1,'#14161c');   // disco de abajo
+    R(28,y+32,5,4,sk);R(28,y+32,5,1,'rgba(0,0,0,.2)');                          // puño agarrando la barra
+  }
  });
 }
 
@@ -1995,11 +2031,22 @@ function renderAlbum(){
   list.forEach(function(c){
     const ok=!!(DATA.album&&DATA.album[c.id]);
     const card=document.createElement('div'); card.className='cromo'+(ok?'':' locked');
-    const cv2=document.createElement('canvas'); cv2.width=44; cv2.height=60;
+    const cv2=document.createElement('canvas'); cv2.width=96; cv2.height=120;
     const sp=c.spr(), x=cv2.getContext('2d'); x.imageSmoothingEnabled=false;
-    const sc=Math.min(40/sp.w,56/sp.h), w=Math.round(sp.w*sc), h=Math.round(sp.h*sc);
-    x.drawImage(sp.cv,Math.round((44-w)/2),60-h,w,h);
-    if(!ok){ x.globalCompositeOperation='source-in'; x.fillStyle='rgba(20,26,38,.55)'; x.fillRect(0,0,44,60); x.globalCompositeOperation='source-over'; }   // silueta sin revelar
+    // Recortar los márgenes transparentes del sprite: sin esto, los personajes anchos
+    // (Rubén con el altavoz, Hobs en bici, DJDeCelis) salían diminutos y Rosana flotaba.
+    let bx0=sp.w,by0=sp.h,bx1=-1,by1=-1;
+    try{
+      const px=sp.cv.getContext('2d').getImageData(0,0,sp.w,sp.h).data;
+      for(let yy=0;yy<sp.h;yy++) for(let xx=0;xx<sp.w;xx++) if(px[(yy*sp.w+xx)*4+3]>10){
+        if(xx<bx0)bx0=xx; if(xx>bx1)bx1=xx; if(yy<by0)by0=yy; if(yy>by1)by1=yy;
+      }
+    }catch(e){ bx0=0;by0=0;bx1=sp.w-1;by1=sp.h-1; }
+    if(bx1<bx0){ bx0=0;by0=0;bx1=sp.w-1;by1=sp.h-1; }
+    const bw=bx1-bx0+1, bh=by1-by0+1;
+    const sc=Math.min(88/bw,112/bh), w=Math.round(bw*sc), h=Math.round(bh*sc);
+    x.drawImage(sp.cv,bx0,by0,bw,bh,Math.round((96-w)/2),116-h,w,h);
+    if(!ok){ x.globalCompositeOperation='source-in'; x.fillStyle='rgba(20,26,38,.55)'; x.fillRect(0,0,96,120); x.globalCompositeOperation='source-over'; }   // silueta sin revelar
     const nom=document.createElement('div'); nom.className='cn'; nom.textContent=ok?c.nombre:'???';
     const fr=document.createElement('div'); fr.className='cf'; fr.textContent=ok?c.frase:'Cruzaos por la calle para desbloquearlo.';
     card.appendChild(cv2); card.appendChild(nom); card.appendChild(fr); grid.appendChild(card);
@@ -2313,6 +2360,22 @@ const KEY='rosana.v1';
 let DATA = {runs:[],runsM:[],evacRuns:[],evacWins:0,evacBest:0,plays:0,wins:0,winsM:[0,0],sound:true,music:true,mode:0,logros:{},bestStreak:0,album:{}};
 try{ const d=JSON.parse(localStorage.getItem(KEY)); if(d&&Array.isArray(d.runs)) DATA=Object.assign(DATA,d); }catch(e){}
 if(!Array.isArray(DATA.winsM)) DATA.winsM=[0,0]; if(!Array.isArray(DATA.evacRuns)) DATA.evacRuns=[]; if(!DATA.album||typeof DATA.album!=='object') DATA.album={};
+/* Migración v1.32: AMIGO 2→AMIGO, AMIGO 3→LUCI, AMIGO 4→ROMÁN, AMIGO 5→MIKE.
+   El álbum se guarda por id (a2..a5), que no cambian, así que nadie pierde su cromo;
+   esto además mapea cualquier clave vieja por nombre que pudiera haber en un guardado. */
+(function(){
+  const viejas={'AMIGO 2':'a2','AMIGO 3':'a3','AMIGO 4':'a4','AMIGO 5':'a5',
+                'amigo 2':'a2','amigo 3':'a3','amigo 4':'a4','amigo 5':'a5',
+                'AMIGO':'a2','LUCI':'a3','ROMÁN':'a4','ROMAN':'a4','MIKE':'a5'};
+  let cambiado=false;
+  Object.keys(viejas).forEach(function(k){
+    if(DATA.album[k]!==undefined){
+      if(!DATA.album[viejas[k]]) DATA.album[viejas[k]]=DATA.album[k];
+      delete DATA.album[k]; cambiado=true;
+    }
+  });
+  if(cambiado) save();
+})();
 function save(){ try{ localStorage.setItem(KEY,JSON.stringify(DATA)); }catch(e){} }
 
 /* Puntuación de una partida ganada (t = segundos, c = choques, d = retrasos, racha = racha máxima, v = 1 si es VUELTA) */
@@ -2373,7 +2436,7 @@ function shareResult(){
   }
 }
 
-const GAME_VERSION = '1.31';
+const GAME_VERSION = '1.32';
 const CREADOR = 'ChemaJuveGames';   // firma (esquina inferior izquierda del menú). Vacío = oculta
 const REC_PAGE = 20;         // filas por página del ranking
 
