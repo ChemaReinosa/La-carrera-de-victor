@@ -1996,6 +1996,36 @@ function hudItem(){
           : G.itemFx.paraguas ? '☂️' : '';
   if(el.textContent!==t) el.textContent=t;
 }
+/* Halo dorado pulsante alrededor del objeto recogible, para que se vea de lejos
+   que se puede coger. Se dibuja ANTES del sprite: el resplandor y el anillo
+   rodean el objeto sin taparlo, y unas estrellitas giran a su alrededor. */
+function drawItemHalo(X,Y,sp,s,al){
+  const cx=X, cy=Y-sp.h*s/2;                                   // centro del objeto (Y = su base, ya con el saltito)
+  const pulso=.5+.5*Math.sin(G.t*6);                           // 0..1, latido rápido y bien visible
+  const r=Math.max(11,Math.max(sp.w,sp.h)*s*.78)*(1+pulso*.14);
+  ctx.save();
+  ctx.globalAlpha=al;
+  const grad=ctx.createRadialGradient(cx,cy,r*.25,cx,cy,r*1.35);
+  grad.addColorStop(0,'rgba(255,214,64,'+(.42+pulso*.25)+')');
+  grad.addColorStop(.65,'rgba(255,180,0,'+(.22+pulso*.16)+')');
+  grad.addColorStop(1,'rgba(255,170,0,0)');
+  ctx.fillStyle=grad;
+  ctx.beginPath(); ctx.arc(cx,cy,r*1.35,0,Math.PI*2); ctx.fill();
+  ctx.strokeStyle='rgba(255,205,40,'+(.85+pulso*.15)+')';
+  ctx.lineWidth=Math.max(2,2.6*s);
+  ctx.setLineDash([Math.max(4,7*s),Math.max(3,5*s)]);
+  ctx.lineDashOffset=-G.t*26*s;                                // el anillo gira: imposible no verlo
+  ctx.beginPath(); ctx.arc(cx,cy,r,0,Math.PI*2); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.strokeStyle='rgba(255,244,190,.9)';
+  ctx.lineWidth=Math.max(1,1.2*s);
+  ctx.beginPath(); ctx.arc(cx,cy,r*.86,0,Math.PI*2); ctx.stroke();
+  for(let i=0;i<4;i++){                                        // estrellitas orbitando
+    const a=G.t*2.6+i*Math.PI/2;
+    estrellita(Math.round(cx+Math.cos(a)*r*1.08),Math.round(cy+Math.sin(a)*r*1.08),Math.max(1,Math.round(2*s)),i%2?'#ffe27a':'#ffffff');
+  }
+  ctx.restore();
+}
 function recogerItem(){
   const it=G.item; if(!it || it.hit) return;
   it.hit=true;
@@ -2101,7 +2131,9 @@ function drawObs3D(o){
     default: return;
   }
   if(o.special!==undefined){sp=specialSpr(o,o.k!=='down',ph);bub=o.say||null;bg=null;}
-  drawSpr(sp,X,o.k==='item'?Y-Math.abs(Math.sin(G.t*5))*4*s:Y,s,al);
+  const itemY=Y-Math.abs(Math.sin(G.t*5))*4*s;
+  if(o.k==='item') drawItemHalo(X,itemY,sp,s,al);   // halo dorado pulsante: se puede recoger
+  drawSpr(sp,X,o.k==='item'?itemY:Y,s,al);
   const nom = o.special!==undefined ? (ESPECIALES[o.special].custom?ESPECIALES[o.special].nombre:null) : (o.k==='boss'?BOSS_NOMBRES[o.bt|0]:null);
   const tb = nom && s>.5 && al>.85 ? 11 : 0;          // alto del cartel del nombre (los bocadillos suben para dejarle sitio)
   if(tb) nameTag(nom,X,Y-sp.h*s-2);
@@ -2459,7 +2491,7 @@ function shareResult(){
   }
 }
 
-const GAME_VERSION = '1.32';
+const GAME_VERSION = '1.33';
 const CREADOR = 'ChemaJuveGames';   // firma (esquina inferior izquierda del menú). Vacío = oculta
 const REC_PAGE = 20;         // filas por página del ranking
 
@@ -2535,6 +2567,22 @@ function isHighlighted(r,tab){
                  : Math.abs((r.t||0)-recHighlight.t)<0.005;
 }
 
+/* Al acabar una partida (evacuación, victoria o derrota) los botones de la
+   pantalla final quedan deshabilitados un momento: quien venía tocando muy
+   rápido (evacuación) o corriendo no reinicia ni guarda sin querer con los
+   toques que ya traía. Pasado ese tiempo responden con normalidad. */
+const END_LOCK_MS = 1800;
+let endLockUntil = 0, endLockTimer = 0;
+function lockEndButtons(ids){
+  endLockUntil = performance.now() + END_LOCK_MS;
+  ids.forEach(function(id){ const b=$(id); if(b) b.disabled=true; });
+  clearTimeout(endLockTimer);
+  endLockTimer = setTimeout(function(){
+    ids.forEach(function(id){ const b=$(id); if(b) b.disabled=false; });
+  }, END_LOCK_MS);
+}
+function endButtonsLocked(){ return performance.now() < endLockUntil; }
+
 function finishWin(){
   const m=G.up?1:0, prev=bestScore(m), t=G.time, evAntes=evacOk();
   if(m===0) unlockAlbum('rosana');   // Rosana te espera en la estación: cromo al llegar
@@ -2566,6 +2614,7 @@ function finishWin(){
   $('#winMsg').textContent = G.crashes===0 ? '¡Impecable! Ni un rasguño en todo el camino.'
     : G.crashes===1 ? 'Llegaste con un solo susto. No está mal.' : 'Llegaste, que es lo que cuenta, aunque con unos cuantos golpes.';
   showScreen('s-win');
+  lockEndButtons(['#wSave','#wAgain','#wMenu','#wShare']);
   $('#saveErr').textContent='';
   $('#saveNote').textContent = 'Se guarda en el ranking online y en este navegador.';
   const ni=$('#nick'); ni.value=cleanNick(DATA.nick||'');
@@ -2601,6 +2650,7 @@ function finishLose(){
   $('#loseMsg').textContent = pct>=85 ? '¡Por muy poco! Estabas a un paso, inténtalo otra vez.'
     : pct>=40 ? 'Ibas por buen camino, pero la calle te ha podido. Otra vez.' : 'Ni has entrado en calor. Vuelve a intentarlo.';
   showScreen('s-lose');
+  lockEndButtons(['#lSave','#lAgain','#lMenu','#lShare']);
   $('#saveErrL').textContent='';
   $('#saveNoteL').textContent = 'Se guarda en el ranking online y en este navegador.';
   const ni=$('#nickL'); ni.value=cleanNick(DATA.nick||'');
@@ -2833,6 +2883,7 @@ function evacEnd(win,why){
   sendRecordOnline({nick:recHighlight.nick,mode:'EVACUACION',score:EV.score,
                     precision_pct:prec,misses:EV.miss,won:!!win});
   $('#evStats').innerHTML=h; evacUI();
+  lockEndButtons(['#bEvAgain','#bEvShare','#bEvMenu']);   // que los toques rápidos del mash no reinicien al instante
 }
 function evacTap(){
   if(!EV) return;
@@ -2991,7 +3042,7 @@ function loop(ts){
    ===================================================================== */
 const KEYMAP={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down'};
 addEventListener('keydown',e=>{
-  if(e.target && e.target.tagName==='INPUT'){ if(e.code==='Enter'){ e.preventDefault(); saveRun(); } return; }   // escribiendo el nickname
+  if(e.target && e.target.tagName==='INPUT'){ if(e.code==='Enter'){ e.preventDefault(); if(!endButtonsLocked()) saveRun(); } return; }   // escribiendo el nickname
   const k=KEYMAP[e.code];
   if(k){ K[k]=true; if(G.state==='play') e.preventDefault(); initAudio(); return; }
   if(e.code==='KeyP'||e.code==='Escape'){ setPause(!G.paused); return; }
@@ -3002,8 +3053,8 @@ addEventListener('keydown',e=>{
     if(on && on.id==='s-title'){ e.preventDefault(); titleTap(); }
     else if(on && on.id==='s-menu'){ e.preventDefault(); play(vueltaOk()&&DATA.mode===1?1:0); }   // Enter/Espacio: jugar el último modo
     else if(on && on.id==='s-intro'){ e.preventDefault(); introGo(); }
-    else if(on && on.id==='s-lose'){ e.preventDefault(); if(e.code==='Enter' && G.pending) saveRun(); else start(); }   // Enter guarda, Espacio reintenta
-    else if(on && on.id==='s-win' && e.code==='Enter'){ e.preventDefault(); saveRun(); }   // guardar aunque el input no tenga el foco
+    else if(on && on.id==='s-lose'){ e.preventDefault(); if(endButtonsLocked()) return; if(e.code==='Enter' && G.pending) saveRun(); else start(); }   // Enter guarda, Espacio reintenta
+    else if(on && on.id==='s-win' && e.code==='Enter'){ e.preventDefault(); if(!endButtonsLocked()) saveRun(); }   // guardar aunque el input no tenga el foco
   }
 });
 addEventListener('keyup',e=>{ const k=KEYMAP[e.code]; if(k) K[k]=false; });
@@ -3181,7 +3232,7 @@ const VATER_SPR=function(){ return spr('vater',48,52,function(){ halosVater(24,2
 function drawWinArt(v){ const c=$('#winArt'); if(v) drawVaterArt(c); else drawStationArt(c); }
 setInterval(function(){ if($('#s-win').classList.contains('on') && G.up) drawVaterArt($('#winArt')); },120);
 
-if(location.search.indexOf('test=1')>=0) window.__rosanaTest={toast:toast,showChatNotice:showChatNotice,G:G,P:P,evacStart:evacStart,showRecords:showRecords,showScreen:showScreen,saveRun:saveRun,DATA:DATA,get EV(){return EV;},evacEnd:evacEnd,finishWin:finishWin,finishLose:finishLose,start:start,spawnMenuFloat:spawnMenuFloat,menuFloatPool:menuFloatPool,syncModes:syncModes,recordPlausible:recordPlausible,shareResult:shareResult,recogerItem:recogerItem,unlockAlbum:unlockAlbum,renderAlbum:renderAlbum,albumList:albumList,albumCompleto:albumCompleto,collide:collide,update:update,resetGame:resetGame,get lastShareText(){return lastShareText;}};
+if(location.search.indexOf('test=1')>=0) window.__rosanaTest={toast:toast,showChatNotice:showChatNotice,G:G,P:P,evacStart:evacStart,showRecords:showRecords,showScreen:showScreen,saveRun:saveRun,DATA:DATA,get EV(){return EV;},evacEnd:evacEnd,finishWin:finishWin,finishLose:finishLose,start:start,spawnMenuFloat:spawnMenuFloat,menuFloatPool:menuFloatPool,syncModes:syncModes,recordPlausible:recordPlausible,shareResult:shareResult,recogerItem:recogerItem,endButtonsLocked:endButtonsLocked,unlockAlbum:unlockAlbum,renderAlbum:renderAlbum,albumList:albumList,albumCompleto:albumCompleto,collide:collide,update:update,resetGame:resetGame,get lastShareText(){return lastShareText;}};
 layout();
 if(window.ResizeObserver) new ResizeObserver(layout).observe(stage);
 addEventListener('resize',layout); addEventListener('orientationchange',()=>setTimeout(layout,150));
